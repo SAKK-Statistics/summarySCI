@@ -565,7 +565,7 @@ stat_cont_plot <- function(stat_cont) {
 #' @param line Margin line of the row.
 #' @param at x positions of the numbers.
 #' @param label Group label of the row, or `NULL` for none.
-#' @param label_at x position of the right end of the label.
+#' @param label_at x position of the left end of the label.
 #' @param cex Font size.
 #' @param missing_nr Shown instead of zero counts.
 #' @keywords internal
@@ -576,5 +576,22 @@ risk_row <- function(n, line, at, label = NULL, label_at = NULL, cex = 0.7,
   mtext(text = n, side = 1, line = line, at = at, cex = cex)
   if (!is.null(label))
     mtext(text = paste("#", label), side = 1, line = line, at = label_at,
-          cex = cex, adj = 1)
+          cex = cex, adj = 0)
+}
+
+#' Default x position of the risk table labels
+#'
+#' The left end of the labels drawn by [risk_row()], chosen so that the
+#' longest label ends just outside the plot region, but never left of the
+#' figure, where the labels would be cut off.
+#'
+#' @param labels Group labels of the rows.
+#' @param cex Font size.
+#' @keywords internal
+risk_label_at <- function(labels, cex = 0.7) {
+  usr <- par("usr")
+  at <- usr[1] - 0.03 * diff(usr[1:2]) -
+    max(graphics::strwidth(paste("#", labels), units = "user", cex = cex))
+  max(at, graphics::grconvertX(0, "nfc", "user") +
+        graphics::strwidth("m", units = "user", cex = cex))
 }

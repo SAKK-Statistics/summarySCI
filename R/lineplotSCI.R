@@ -99,9 +99,9 @@
 #' groups and on `rotate_labels`.
 #' @param ylab_line A numeric value indicating the margin line offset for the y-axis label.
 #' Default is `3.0`.
-#' @param xlab_position Horizontal position coordinate adjustment for the sample size
-#' group headers down the left-hand margin. Default is `NULL`, which auto-aligns them
-#' just outside the plot region.
+#' @param risk_table_name_pos Horizontal position (in x-axis units) where the
+#' left-aligned group labels of the risk table start. Default is `NULL`, which
+#' places them so that the longest label ends just outside the plot region.
 #' @param lines A numeric vector indicating the vertical coordinates where horizontal
 #' reference lines will be plotted. Optional.
 #' @param lty A numeric vector of length 1 or of the same length as `lines`
@@ -141,7 +141,7 @@ lineplotSCI <- function(data, var, order, group = NULL,
                       cex_lab = 1, cex_axis = 1, cex_n_patients = 0.7,
                       risk_table = FALSE, missing_nr = 0, rotate_labels = FALSE,
                       mar_custom = NULL, xlab_line = NULL, ylab_line = 3.0,
-                      xlab_position = NULL,
+                      risk_table_name_pos = NULL,
                       lines = NULL, lty = 1, col_lines = "grey",
                       legend_position = "topright", legend_title = NULL,
                       legend_offset = c(0, 0), legend_cex = 1, legend_bty = "n",
@@ -267,7 +267,7 @@ lineplotSCI <- function(data, var, order, group = NULL,
                 risk_table = risk_table, missing_nr = missing_nr,
                 rotate_labels = rotate_labels, mar_custom = mar_custom,
                 xlab_line = xlab_line, ylab_line = ylab_line,
-                xlab_position = xlab_position, lines = lines, lty = lty,
+                risk_table_name_pos = risk_table_name_pos, lines = lines, lty = lty,
                 col_lines = col_lines, legend_position = legend_position,
                 legend_title = legend_title, legend_offset = legend_offset,
                 legend_cex = legend_cex, legend_bty = legend_bty,
@@ -306,7 +306,7 @@ lineplot_draw <- function(centre, lower, upper, obs, xs, at_x = xs,
                           risk_table = FALSE, missing_nr = 0,
                           rotate_labels = FALSE, mar_custom = NULL,
                           xlab_line = NULL, ylab_line = 3.0,
-                          xlab_position = NULL,
+                          risk_table_name_pos = NULL,
                           lines = NULL, lty = 1, col_lines = "grey",
                           legend_position = "topright", legend_title = NULL,
                           legend_offset = c(0, 0), legend_cex = 1,
@@ -425,8 +425,8 @@ lineplot_draw <- function(centre, lower, upper, obs, xs, at_x = xs,
     counts[, idx[!is.na(idx)]] <- obs[, !is.na(idx), drop = FALSE]
 
     # one row per group, as in boxplotSCI()
-    lab_at <- if (is.null(xlab_position)) usr[1] - 0.03 * diff(usr[1:2])
-    else xlab_position
+    lab_at <- if (is.null(risk_table_name_pos)) risk_label_at(groups_short, cex_n_patients)
+    else risk_table_name_pos
     for (i in seq_len(n_groups)) {
       risk_row(counts[i, ], line = lay$rows[i], at = at_x,
                label = if (n_groups > 1) groups_short[i], label_at = lab_at,

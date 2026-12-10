@@ -36,7 +36,7 @@ lineplotSCI(
   mar_custom = NULL,
   xlab_line = NULL,
   ylab_line = 3,
-  xlab_position = NULL,
+  risk_table_name_pos = NULL,
   lines = NULL,
   lty = 1,
   col_lines = "grey",
@@ -172,9 +172,9 @@ groups and on \code{rotate_labels}.}
 \item{ylab_line}{A numeric value indicating the margin line offset for the y-axis label.
 Default is \code{3.0}.}
 
-\item{xlab_position}{Horizontal position coordinate adjustment for the sample size
-group headers down the left-hand margin. Default is \code{NULL}, which auto-aligns them
-just outside the plot region.}
+\item{risk_table_name_pos}{Horizontal position (in x-axis units) where the
+left-aligned group labels of the risk table start. Default is \code{NULL}, which
+places them so that the longest label ends just outside the plot region.}
 
 \item{lines}{A numeric vector indicating the vertical coordinates where horizontal
 reference lines will be plotted. Optional.}

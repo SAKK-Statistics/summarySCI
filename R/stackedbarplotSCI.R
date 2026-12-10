@@ -109,8 +109,9 @@
 #' Default is `NULL`, which calculates an adaptive offset.
 #' @param ylab_line A numeric value indicating the margin line offset for the y-axis label.
 #' Default is `3.0`.
-#' @param xlab_position Horizontal position of the row labels of the table of
-#' patient numbers. Default is `NULL`, which aligns them just outside the plot region.
+#' @param risk_table_name_pos Horizontal position (in x-axis units) where the
+#' left-aligned group labels of the risk table start. Default is `NULL`, which
+#' places them so that the longest label ends just outside the plot region.
 #' @param legend_position Position of the legend box. `"top"` (the default)
 #' places it in one row above the bars, which keeps their full width;
 #' `"right"` places it outside the plot region to the right of the bars;
@@ -174,7 +175,7 @@ stackedbarplotSCI <- function(data, var, order = NULL, visit = NULL,
                               risk_table = FALSE, missing_nr = 0,
                               rotate_labels = FALSE,
                               mar_custom = NULL, xlab_line = NULL,
-                              ylab_line = 3.0, xlab_position = NULL,
+                              ylab_line = 3.0, risk_table_name_pos = NULL,
                               legend_position = "top", legend_title = NULL,
                               legend_offset = c(0, 0), legend_cex = 1,
                               legend_bty = "n", stat_footnote = FALSE, ...) {
@@ -278,7 +279,7 @@ stackedbarplotSCI <- function(data, var, order = NULL, visit = NULL,
                   missing_seg = missing_seg, risk_table = risk_table,
                   missing_nr = missing_nr, rotate_labels = rotate_labels,
                   mar_custom = mar_custom, xlab_line = xlab_line,
-                  ylab_line = ylab_line, xlab_position = xlab_position,
+                  ylab_line = ylab_line, risk_table_name_pos = risk_table_name_pos,
                   legend_position = legend_position, legend_title = legend_title,
                   legend_offset = legend_offset, legend_cex = legend_cex,
                   legend_bty = legend_bty,
@@ -319,7 +320,7 @@ stackedbar_draw <- function(counts, n, visit = dimnames(counts)[[3]],
                             risk_table = FALSE, missing_nr = 0,
                             rotate_labels = FALSE, mar_custom = NULL,
                             xlab_line = NULL, ylab_line = 3.0,
-                            xlab_position = NULL,
+                            risk_table_name_pos = NULL,
                             legend_position = "top", legend_title = NULL,
                             legend_offset = c(0, 0), legend_cex = 1,
                             legend_bty = "n", stat_footnote = NULL, ...) {
@@ -522,8 +523,8 @@ stackedbar_draw <- function(counts, n, visit = dimnames(counts)[[3]],
   # rows as in boxplotSCI(): one number under each bar for a single time point,
   # one row per group over time
   if (risk_table) {
-    lab_at <- if (is.null(xlab_position)) usr[1] - 0.03 * diff(usr[1:2])
-    else xlab_position
+    lab_at <- if (is.null(risk_table_name_pos)) risk_label_at(groups_short, cex_n_patients)
+    else risk_table_name_pos
     if (n_time == 1L) {
       risk_row(n[, 1], line = lay$rows, at = tick_at, cex = cex_n_patients,
                missing_nr = missing_nr)

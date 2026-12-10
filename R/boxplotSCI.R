@@ -56,8 +56,9 @@
 #' Default is `NULL`, which calculates an adaptive offset based on the number of groups.
 #' @param ylab_line A numeric value indicating the margin line offset for the y-axis label.
 #' Default is `3.0`.
-#' @param xlab_position Horizontal position coordinate adjustment for the sample size
-#' group headers down the left-hand margin. Default is `NULL`, which auto-aligns them.
+#' @param risk_table_name_pos Horizontal position (in x-axis units) where the
+#' left-aligned group labels of the risk table start. Default is `NULL`, which
+#' places them so that the longest label ends just outside the plot region.
 #' @param lines A numeric vector indicating the vertical coordinates where horizontal
 #' reference lines will be plotted. Optional.
 #' @param lty A numeric vector of length 1 or of the same length as `lines`
@@ -111,7 +112,7 @@
 #'                   # X axis label
 #'                   xlab = "Visits",
 #'                   # X axis position
-#'                   xlab_position = 0,
+#'                   risk_table_name_pos = 0,
 #'                   # Y axis label
 #'                   ylab = "Score",
 #'                   lines = c(90, 120, 160),
@@ -144,7 +145,7 @@ boxplotSCI <- function(data,
                               mar_custom = NULL,
                               xlab_line = NULL,
                               ylab_line = 3.0,
-                              xlab_position = NULL,
+                              risk_table_name_pos = NULL,
                               lines = NULL,
                               lty = NULL,
                               col_lines = NULL,
@@ -294,10 +295,10 @@ boxplotSCI <- function(data,
         } else {
           rep(0, n_timepoints)
         }
-        if (is.null(xlab_position)) xlab_position <- par("usr")[1] - 0.03 * (par("usr")[2] - par("usr")[1])
+        if (is.null(risk_table_name_pos)) risk_table_name_pos <- risk_label_at(group_names_short, cex_n_patients)
         risk_row(n_counts, line = lay$rows[g], at = 1:n_timepoints,
                  label = if (group_number > 1) group_names_short[g],
-                 label_at = xlab_position, cex = cex_n_patients,
+                 label_at = risk_table_name_pos, cex = cex_n_patients,
                  missing_nr = missing_nr)
       }
     }
