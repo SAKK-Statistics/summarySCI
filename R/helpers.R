@@ -471,12 +471,15 @@ to_flextable <- function(tbl, border = TRUE) {
 #' title move down.
 #' @param footnote Logical. Is a footnote on the statistic drawn beneath the
 #' x-axis title? It adds the same space to every plot type.
+#' @param labels Group labels of the risk table rows; the left margin is
+#' widened so that they fit. `NULL` for none.
+#' @param cex Font size of the labels.
 #' @return A list with `mar` (for `par(mar = )`), `rows` (margin lines of the
 #' rows of patient numbers, one per group over time, one for a single time
 #' point), `xlab_line` and `note_line` (the line of the footnote).
 #' @keywords internal
 sci_layout <- function(n_time, n_groups, risk_table, offset = 0,
-                       footnote = FALSE) {
+                       footnote = FALSE, labels = NULL, cex = 0.7) {
   if (n_time == 1L) {
     bottom    <- if (risk_table) 4.6 else 4.0
     left      <- 4.5
@@ -488,6 +491,9 @@ sci_layout <- function(n_time, n_groups, risk_table, offset = 0,
     left      <- if (n_time > 8) 5.5 else 4.5
     rows      <- 2 + (seq_len(n_groups) - 1) * 0.65
     xlab_line <- if (risk_table) 2 + (n_groups - 1) * 0.65 + 1.2 else 3.0
+    # room for the group labels of the risk table
+    if (risk_table && n_groups > 1 && !is.null(labels))
+      left <- max(left, risk_label_lines(labels, cex) + 1)
   }
   note_line <- xlab_line + 1.3
   if (isTRUE(footnote)) bottom <- max(bottom, note_line + 1)
@@ -581,17 +587,31 @@ risk_row <- function(n, line, at, label = NULL, label_at = NULL, cex = 0.7,
 
 #' Default x position of the risk table labels
 #'
-#' The left end of the labels drawn by [risk_row()], chosen so that the
-#' longest label ends just outside the plot region, but never left of the
-#' figure, where the labels would be cut off.
+#' The x position of the left end of the labels drawn by [risk_row()]. `pos`
+#' is the distance in margin lines from the left edge of the plot region. By
+#' default the longest label ends half a line left of the plot region, but the
+#' labels never start left of the figure, where they would be cut off.
 #'
 #' @param labels Group labels of the rows.
 #' @param cex Font size.
+#' @param pos `risk_table_name_pos`: margin lines, or `NULL` for the default.
 #' @keywords internal
-risk_label_at <- function(labels, cex = 0.7) {
-  usr <- par("usr")
-  at <- usr[1] - 0.03 * diff(usr[1:2]) -
-    max(graphics::strwidth(paste("#", labels), units = "user", cex = cex))
-  max(at, graphics::grconvertX(0, "nfc", "user") +
-        graphics::strwidth("m", units = "user", cex = cex))
+risk_label_at <- function(labels, cex = 0.7, pos = NULL) {
+  if (!is.null(pos) && !(is.numeric(pos) && length(pos) == 1L && is.finite(pos)))
+    stop("'risk_table_name_pos' must be a single number (margin lines).",
+         call. = FALSE)
+  usr    <- par("usr")
+  line_x <- diff(usr[1:2]) / par("pin")[1] * par("mai")[2] / par("mar")[2]
+  if (!is.null(pos)) return(usr[1] - pos * line_x)
+  at <- usr[1] - (risk_label_lines(labels, cex) + 0.5) * line_x
+  max(at, graphics::grconvertX(0, "nfc", "user") + 0.3 * line_x)
+}
+
+#' Width of the widest risk table label, in margin lines
+#'
+#' @inheritParams risk_label_at
+#' @keywords internal
+risk_label_lines <- function(labels, cex = 0.7) {
+  max(graphics::strwidth(paste("#", labels), units = "inches", cex = cex)) /
+    (par("mai")[2] / par("mar")[2])
 }

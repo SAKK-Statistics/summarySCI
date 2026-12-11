@@ -109,9 +109,10 @@ Default is \code{NULL}, which calculates an adaptive offset based on the number 
 \item{ylab_line}{A numeric value indicating the margin line offset for the y-axis label.
 Default is \code{3.0}.}
 
-\item{risk_table_name_pos}{Horizontal position (in x-axis units) where the
-left-aligned group labels of the risk table start. Default is \code{NULL}, which
-places them so that the longest label ends just outside the plot region.}
+\item{risk_table_name_pos}{Where the left-aligned group labels of the risk
+table start, in margin lines left of the plot region (like \code{ylab_line}),
+e.g. \code{4}. Default is \code{NULL}, which places them so that the longest label
+ends just left of the plot region; the left margin is widened to fit them.}
 
 \item{lines}{A numeric vector indicating the vertical coordinates where horizontal
 reference lines will be plotted. Optional.}
@@ -186,8 +187,8 @@ boxplotSCI(data = hemoglobin_data,
                   col = c("lightblue", "orange"),
                   # X axis label
                   xlab = "Visits",
-                  # X axis position
-                  risk_table_name_pos = 0,
+                  # Start of the risk table labels (margin lines left of the plot)
+                  risk_table_name_pos = 3,
                   # Y axis label
                   ylab = "Score",
                   lines = c(90, 120, 160),

@@ -141,9 +141,10 @@ groups and on \code{rotate_labels}.}
 \item{ylab_line}{A numeric value indicating the margin line offset for the y-axis label.
 Default is \code{3.0}.}
 
-\item{risk_table_name_pos}{Horizontal position (in x-axis units) where the
-left-aligned group labels of the risk table start. Default is \code{NULL}, which
-places them so that the longest label ends just outside the plot region.}
+\item{risk_table_name_pos}{Where the left-aligned group labels of the risk
+table start, in margin lines left of the plot region (like \code{ylab_line}),
+e.g. \code{4}. Default is \code{NULL}, which places them so that the longest label
+ends just left of the plot region; the left margin is widened to fit them.}
 
 \item{lines}{A numeric vector indicating the vertical coordinates where horizontal
 reference lines will be plotted. Optional.}

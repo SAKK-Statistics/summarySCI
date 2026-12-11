@@ -99,9 +99,10 @@
 #' groups and on `rotate_labels`.
 #' @param ylab_line A numeric value indicating the margin line offset for the y-axis label.
 #' Default is `3.0`.
-#' @param risk_table_name_pos Horizontal position (in x-axis units) where the
-#' left-aligned group labels of the risk table start. Default is `NULL`, which
-#' places them so that the longest label ends just outside the plot region.
+#' @param risk_table_name_pos Where the left-aligned group labels of the risk
+#' table start, in margin lines left of the plot region (like `ylab_line`),
+#' e.g. `4`. Default is `NULL`, which places them so that the longest label
+#' ends just left of the plot region; the left margin is widened to fit them.
 #' @param lines A numeric vector indicating the vertical coordinates where horizontal
 #' reference lines will be plotted. Optional.
 #' @param lty A numeric vector of length 1 or of the same length as `lines`
@@ -338,7 +339,8 @@ lineplot_draw <- function(centre, lower, upper, obs, xs, at_x = xs,
   # --- Plot region: the layout of boxplotSCI(), with room for rotated labels -
   lay <- sci_layout(max(2L, length(at_x)), n_groups, risk_table,
                     offset = if (rotate_labels) 3 else 0,
-                    footnote = !is.null(note))
+                    footnote = !is.null(note), labels = groups_short,
+                    cex = cex_n_patients)
   if (is.null(mar_custom)) {
     mar_custom <- lay$mar
     mar_custom[2] <- max(mar_custom[2], ylab_line + 1.6)
@@ -425,8 +427,7 @@ lineplot_draw <- function(centre, lower, upper, obs, xs, at_x = xs,
     counts[, idx[!is.na(idx)]] <- obs[, !is.na(idx), drop = FALSE]
 
     # one row per group, as in boxplotSCI()
-    lab_at <- if (is.null(risk_table_name_pos)) risk_label_at(groups_short, cex_n_patients)
-    else risk_table_name_pos
+    lab_at <- risk_label_at(groups_short, cex_n_patients, risk_table_name_pos)
     for (i in seq_len(n_groups)) {
       risk_row(counts[i, ], line = lay$rows[i], at = at_x,
                label = if (n_groups > 1) groups_short[i], label_at = lab_at,

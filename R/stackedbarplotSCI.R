@@ -109,9 +109,10 @@
 #' Default is `NULL`, which calculates an adaptive offset.
 #' @param ylab_line A numeric value indicating the margin line offset for the y-axis label.
 #' Default is `3.0`.
-#' @param risk_table_name_pos Horizontal position (in x-axis units) where the
-#' left-aligned group labels of the risk table start. Default is `NULL`, which
-#' places them so that the longest label ends just outside the plot region.
+#' @param risk_table_name_pos Where the left-aligned group labels of the risk
+#' table start, in margin lines left of the plot region (like `ylab_line`),
+#' e.g. `4`. Default is `NULL`, which places them so that the longest label
+#' ends just left of the plot region; the left margin is widened to fit them.
 #' @param legend_position Position of the legend box. `"top"` (the default)
 #' places it in one row above the bars, which keeps their full width;
 #' `"right"` places it outside the plot region to the right of the bars;
@@ -399,7 +400,8 @@ stackedbar_draw <- function(counts, n, visit = dimnames(counts)[[3]],
   label_line  <- if (show_grp) 0.8 else 0
   lay <- sci_layout(n_time, n_grp, risk_table,
                     offset = label_line + if (rotate_labels) 3 else 0,
-                    footnote = !is.null(note))
+                    footnote = !is.null(note), labels = groups_short,
+                    cex = cex_n_patients)
   show_legend <- !is.null(legend_position) && !identical(legend_position, "none")
   legend_side <- if (show_legend && is.character(legend_position) &&
                      legend_position %in% c("top", "right")) legend_position else ""
@@ -523,8 +525,7 @@ stackedbar_draw <- function(counts, n, visit = dimnames(counts)[[3]],
   # rows as in boxplotSCI(): one number under each bar for a single time point,
   # one row per group over time
   if (risk_table) {
-    lab_at <- if (is.null(risk_table_name_pos)) risk_label_at(groups_short, cex_n_patients)
-    else risk_table_name_pos
+    lab_at <- risk_label_at(groups_short, cex_n_patients, risk_table_name_pos)
     if (n_time == 1L) {
       risk_row(n[, 1], line = lay$rows, at = tick_at, cex = cex_n_patients,
                missing_nr = missing_nr)

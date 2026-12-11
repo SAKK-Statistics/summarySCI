@@ -4,16 +4,19 @@
 \alias{risk_label_at}
 \title{Default x position of the risk table labels}
 \usage{
-risk_label_at(labels, cex = 0.7)
+risk_label_at(labels, cex = 0.7, pos = NULL)
 }
 \arguments{
 \item{labels}{Group labels of the rows.}
 
 \item{cex}{Font size.}
+
+\item{pos}{\code{risk_table_name_pos}: margin lines, or \code{NULL} for the default.}
 }
 \description{
-The left end of the labels drawn by \code{\link[=risk_row]{risk_row()}}, chosen so that the
-longest label ends just outside the plot region, but never left of the
-figure, where the labels would be cut off.
+The x position of the left end of the labels drawn by \code{\link[=risk_row]{risk_row()}}. \code{pos}
+is the distance in margin lines from the left edge of the plot region. By
+default the longest label ends half a line left of the plot region, but the
+labels never start left of the figure, where they would be cut off.
 }
 \keyword{internal}
