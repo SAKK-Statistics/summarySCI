@@ -2,6 +2,8 @@
 
 ## summarySCI 1.0.0
 
+CRAN release: 2026-11-13
+
 ### New functions
 
 - [`summarizeSCI()`](https://sakk-statistics.github.io/summarySCI/reference/summarizeSCI.md)
