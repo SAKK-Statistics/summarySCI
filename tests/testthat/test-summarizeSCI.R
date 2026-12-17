@@ -227,3 +227,17 @@ test_that("groups the table leaves out are not plotted", {
   expect_false("Arm C" %in% unlist(lapply(leg, function(a) Filter(is.character, a))))
 })
 
+test_that("tidy selection works", {
+  t <- tibble::tibble(x=1,y=2,xx=3,yy=4)
+  expect_equal(summarizeSCI(t, vars=x), summarizeSCI(t, vars="x"))
+  expect_equal(summarizeSCI(t, vars=x), summarizeSCI(t, vars=c("x","x")))
+  expect_equal(summarizeSCI(t, vars=-xx), summarizeSCI(t, vars=c("x","y", "yy")))
+  expect_equal(summarizeSCI(t, vars= x | starts_with("y")), summarizeSCI(t, vars=c("x","y","yy")))
+  expect_error(summarizeSCI(t, vars=z))
+  expect_error(summarizeSCI(t, vars="z"))
+})
+
+test_that("group selection works", {
+  t <- tibble::tibble(x=1:10,y=2:11,xx=3,yy=4)
+  expect_equal(summarizeSCI(t, vars="x", group=y), summarizeSCI(t, vars="x", group="y"))
+})

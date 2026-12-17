@@ -185,9 +185,6 @@ summaryTable <- function(data,
   }
   data <- as.data.frame(data)
 
-  vars <- col_names_tidyselect(data, {{ vars }})
-  group <- col_name_single(data, {{ group }})
-
   ## group exists in data -----
   if (!is.null(group)) {
     if (!is.character(group) || length(group) != 1) {
