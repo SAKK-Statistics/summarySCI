@@ -15,7 +15,7 @@ risk_row(n, line, at, label = NULL, label_at = NULL, cex = 0.7, missing_nr = 0)
 
 \item{label}{Group label of the row, or \code{NULL} for none.}
 
-\item{label_at}{x position of the right end of the label.}
+\item{label_at}{x position of the left end of the label.}
 
 \item{cex}{Font size.}
 

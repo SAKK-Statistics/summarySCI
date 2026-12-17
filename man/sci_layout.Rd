@@ -4,7 +4,15 @@
 \alias{sci_layout}
 \title{Layout of the plots}
 \usage{
-sci_layout(n_time, n_groups, risk_table, offset = 0, footnote = FALSE)
+sci_layout(
+  n_time,
+  n_groups,
+  risk_table,
+  offset = 0,
+  footnote = FALSE,
+  labels = NULL,
+  cex = 0.7
+)
 }
 \arguments{
 \item{n_time}{Number of time points; \code{1} for a single time point.}
@@ -19,6 +27,11 @@ title move down.}
 
 \item{footnote}{Logical. Is a footnote on the statistic drawn beneath the
 x-axis title? It adds the same space to every plot type.}
+
+\item{labels}{Group labels of the risk table rows; the left margin is
+widened so that they fit. \code{NULL} for none.}
+
+\item{cex}{Font size of the labels.}
 }
 \value{
 A list with \code{mar} (for \code{par(mar = )}), \code{rows} (margin lines of the

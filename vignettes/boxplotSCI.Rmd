@@ -247,8 +247,8 @@ boxplotSCI(data = hemoglobin,
                   main = "Hemoglobin over time", 
                   # X axis label
                   xlab = "Visits", 
-                  # X axis position
-                  xlab_position = 0,
+                  # Start of the risk table labels (margin lines left of the plot)
+                  risk_table_name_pos = 3,
                   # Y axis label
                   ylab = "Score",
                   # Size of axis labels
@@ -286,8 +286,8 @@ boxplotSCI(data = hemoglobin,
                   col = c("lightblue", "orange"),
                   # X axis label
                   xlab = "Visits", 
-                  # X axis position
-                  xlab_position = 0,
+                  # Start of the risk table labels (margin lines left of the plot)
+                  risk_table_name_pos = 3,
                   # Y axis label
                   ylab = "Score",
                   lines = c(90, 120, 160), 

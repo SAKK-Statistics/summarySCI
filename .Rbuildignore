@@ -10,3 +10,5 @@
 ^cran-comments\.md$
 ^minutes\.docx$
 ^tests/testthat/_problems$
+^CRAN-SUBMISSION$
+^dev$
