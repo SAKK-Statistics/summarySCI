@@ -289,13 +289,14 @@ test_that("group must be a single quoted column name", {
   expect_error(st(st_small(), vars = "age", group = 1), "single column name")
 })
 
-test_that("vars must be a character vector", {
-  expect_error(st(st_small(), vars = 1:2), "character vector")
-})
+#test_that("vars must be a character vector", {
+#  expect_error(st(st_small(), vars = 1:2), "character vector")
+#})
 
 test_that("unknown variables are named in the error", {
-  expect_error(st(st_small(), vars = c("age", "foo", "bar")), "foo, bar")
-  expect_error(st(st_small(), vars = "age", group = "foo"), "'foo'")
+  expect_error(st(st_small(), vars = c("age", "foo", "bar")), "foo")
+  # only the first offender is displayed by tidyselect’s functions.
+  expect_error(st(st_small(), vars = "age", group = "foo"), "foo")
 })
 
 

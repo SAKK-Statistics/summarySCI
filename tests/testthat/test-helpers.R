@@ -222,17 +222,19 @@ test_that("all documented statistics exist in the lookups", {
 # tidyselect ---------------------------------------------------------------------
 
 test_that("tidyselect semantics work", {
-  t <- tibble::tibble(x=1:10,y=NA)
+  t <- data.frame(x=1:10,y=NA)
   expect_setequal(col_names_tidyselect(t,vars=c(x,y)), c("x","y"))
   expect_setequal(col_names_tidyselect(t,col_names_tidyselect(t,vars=c(x,y))), c("x","y"))
   expect_setequal(col_names_tidyselect(t,vars=c("x","y")), c("x","y"))
   expect_setequal(col_names_tidyselect(t,vars=all_of(c("x","y"))), c("x","y"))
-  expect_setequal(col_names_tidyselect(t,vars=NULL), c("x","y"))
+  expect_equal(col_names_tidyselect(t,vars=NULL), NULL)
   expect_setequal(col_names_tidyselect(t,vars=-x), "y")
   expect_setequal(col_names_tidyselect(t,vars=c(x,x)), "x")
   expect_equal(col_names_tidyselect(t,vars=x|x), "x")
   expect_setequal(col_names_tidyselect(t,vars=any_of("z")|x), "x")
   # expect_setequal(col_names_tidyselect(t,vars=any_of(x)), c()) # weird test
   expect_error(col_names_tidyselect(t,vars=z))
+  vars <- c("x","y")
+  expect_warning(col_names_tidyselect(t,vars=vars))
 }
 )

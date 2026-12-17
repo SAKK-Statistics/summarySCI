@@ -238,6 +238,6 @@ test_that("tidy selection works", {
 })
 
 test_that("group selection works", {
-  t <- tibble::tibble(x=1:10,y=2:11,xx=3,yy=4)
+  t <- data.frame(x=1:10,y=2:11,xx=3,yy=4)
   expect_equal(summarizeSCI(t, vars="x", group=y), summarizeSCI(t, vars="x", group="y"))
 })

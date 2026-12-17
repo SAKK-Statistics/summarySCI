@@ -179,6 +179,9 @@ summaryTable <- function(data,
 # Settings and input checks ----------------------------------------------------
 #
 
+  vars <- col_names_tidyselect(data, {{ vars }})
+  group <- col_name_single(data, {{ group }})
+
   ## Data exists and is df -----
   if (missing(data)) {
     stop("'data' must be specified.")

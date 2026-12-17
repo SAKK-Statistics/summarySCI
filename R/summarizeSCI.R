@@ -79,7 +79,7 @@ summarizeSCI <- function(data, vars = NULL, group = NULL, labels = NULL,
   vars <- col_names_tidyselect(data, {{ vars }})
   group <- col_name_single(data, {{ group }})
 
-  tbl <- summaryTable(data, vars = vars, group = group, labels = labels,
+  tbl <- summaryTable(data, vars = {{ vars }}, group = group, labels = labels,
                       stat_cont = stat_cont, stat_cat = stat_cat,
                       missing = missing, missing_percent = missing_percent,
                       missing_text = missing_text, ...,

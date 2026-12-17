@@ -378,14 +378,15 @@ col_names <- function(sub, val_fun) {
 col_names_tidyselect <- function(data, vars) {
   quo_vars <- rlang::enquo(vars)
   if(rlang::quo_is_null(quo_vars)) {
-    return(names(data))
+    return(NULL)
   }
 
-  # Useless apparently. Worse, detrimental!
-  #if (quo_vars |> rlang::quo_is_call(name="c")) {
-  #  quo_vars <- rlang::expr(tidyselect::all_of(!!quo_vars))
-  #}
-
+  if(rlang::quo_is_symbol(quo_vars) &&
+     exists(rlang::quo_text(quo_vars)) &&
+     typeof(vars) == "character") {
+    #warning("Please pass column names using tidy selection syntax.")
+    return(vars)
+  }
   pos <- tidyselect::eval_select(quo_vars, data = data)
   pos |> names() |> unique()
 }
