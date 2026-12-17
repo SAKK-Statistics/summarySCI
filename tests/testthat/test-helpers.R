@@ -232,9 +232,10 @@ test_that("tidyselect semantics work", {
   expect_setequal(col_names_tidyselect(t,vars=c(x,x)), "x")
   expect_equal(col_names_tidyselect(t,vars=x|x), "x")
   expect_setequal(col_names_tidyselect(t,vars=any_of("z")|x), "x")
-  # expect_setequal(col_names_tidyselect(t,vars=any_of(x)), c()) # weird test
   expect_error(col_names_tidyselect(t,vars=z))
+
   vars <- c("x","y")
-  expect_warning(col_names_tidyselect(t,vars=vars))
+  expect_warning(res <- col_names_tidyselect(t,vars=vars))
+  expect_equal(res, c("x", "y"))
 }
 )

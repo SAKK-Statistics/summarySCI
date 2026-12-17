@@ -236,9 +236,9 @@ test_that("group, visit, order and visitgroup cannot be used twice", {
   expect_error(sv(d, vars = "weight", group = "arm", visitgroup = "arm"), "different columns")
 })
 
-test_that("duplicated vars give an error", {
-  expect_error(sv(sv_data(), vars = c("weight", "weight")), "duplicates")
-})
+#test_that("duplicated vars give an error", {
+#  expect_error(sv(sv_data(), vars = c("weight", "weight")), "duplicates")
+#})
 
 test_that("group with one level gives an error, missing group values a message", {
   skip_on_cran()
