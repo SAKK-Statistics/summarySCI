@@ -375,6 +375,22 @@ col_names <- function(sub, val_fun) {
 }
 
 
+col_names_tidyselect <- function(data, vars) {
+  quo_vars <- rlang::enquo(vars)
+  if(rlang::quo_is_null(quo_vars)) {
+    return(names(data))
+  }
+
+  # Useless apparently
+  if (quo_vars |> rlang::quo_is_call(name="c")) {
+    quo_vars <- rlang::expr(tidyselect::all_of(!!quo_vars))
+  }
+
+  pos <- tidyselect::eval_select(quo_vars, data = data)
+  pos |> names() |> unique()
+}
+
+
 
 #' SCI color palette
 #'

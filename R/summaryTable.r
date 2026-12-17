@@ -200,11 +200,7 @@ summaryTable <- function(data,
   }
 
 
-  expr <- rlang::enquo(vars)
-  print(expr)
-  print(names(.data))
-  pos <- tidyselect::eval_select(expr, data = .data)
-  vars <- pos |> names() |> unique()
+  vars <- col_names_tidyselect(data, {{ vars }})
 
   ## vars exist in data -----
   if (!is.null(vars)) {
