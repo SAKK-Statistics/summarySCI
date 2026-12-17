@@ -137,7 +137,7 @@
 #'                            time = "Time",
 #'                            age = "Age",
 #'                            ph.ecog = "ECOG score"))
-#' @import cardx dplyr gtsummary forcats
+#' @import cardx dplyr gtsummary forcats tidyselect
 #' @importFrom Hmisc label
 #' @importFrom stats sd t.test na.omit
 #' @importFrom flextable autofit width flextable_dim
@@ -198,6 +198,13 @@ summaryTable <- function(data,
            call. = FALSE)
     }
   }
+
+
+  expr <- rlang::enquo(vars)
+  print(expr)
+  print(names(.data))
+  pos <- tidyselect::eval_select(expr, data = .data)
+  vars <- pos |> names() |> unique()
 
   ## vars exist in data -----
   if (!is.null(vars)) {
