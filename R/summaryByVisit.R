@@ -118,6 +118,10 @@ summaryByVisit<- function(data,
                           word_output = FALSE,
                           file_path = paste0("SummaryByVisit_", format(Sys.Date(), "%Y%m%d"), ".docx")){
 
+
+  #vars <- col_names_tidyselect(data, {{ vars }})
+  #group <- col_name_single(data, {{ group }})
+
   #initial checks (returns the labels named by vars, also for unnamed labels)
   chk <- check_summaryByVisit_args(
     data = data, vars = vars, group = group, labels = labels,

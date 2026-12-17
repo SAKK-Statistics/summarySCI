@@ -128,7 +128,11 @@ summaryLevels <- function(data,
 
   # --------- Some checks --------------------------------------------------- #
 
-    labels <- get_labels(data, vars)
+
+  vars <- col_names_tidyselect(data, {{ vars }})
+  group <- col_name_single(data, {{ group }})
+
+  labels <- get_labels(data, vars)
 
 
   # Make sure that 'data' exists and that it is a data frame

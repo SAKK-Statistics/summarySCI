@@ -76,7 +76,10 @@ summarizeSCI <- function(data, vars = NULL, group = NULL, labels = NULL,
   type <- match.arg(type)
   check_wrapper_args(plot_args, type, word_output)
 
-  tbl <- summaryTable(data, vars = {{ vars }}, group = group, labels = labels,
+  vars <- col_names_tidyselect(data, {{ vars }})
+  group <- col_name_single(data, {{ group }})
+
+  tbl <- summaryTable(data, vars = vars, group = group, labels = labels,
                       stat_cont = stat_cont, stat_cat = stat_cat,
                       missing = missing, missing_percent = missing_percent,
                       missing_text = missing_text, ...,

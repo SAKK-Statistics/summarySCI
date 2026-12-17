@@ -381,16 +381,27 @@ col_names_tidyselect <- function(data, vars) {
     return(names(data))
   }
 
-  # Useless apparently
-  if (quo_vars |> rlang::quo_is_call(name="c")) {
-    quo_vars <- rlang::expr(tidyselect::all_of(!!quo_vars))
-  }
+  # Useless apparently. Worse, detrimental!
+  #if (quo_vars |> rlang::quo_is_call(name="c")) {
+  #  quo_vars <- rlang::expr(tidyselect::all_of(!!quo_vars))
+  #}
 
   pos <- tidyselect::eval_select(quo_vars, data = data)
   pos |> names() |> unique()
 }
 
+col_name_single <- function(data, var = NULL) {
+  quo_var <- rlang::enquo(var)
+  quo_var_text <- rlang::quo_text(quo_var)
+  if(rlang::quo_is_null(quo_var)) {
+    NULL
+  } else if(rlang::quo_is_symbol(quo_var) && quo_var_text %in% names(data)) {
+    rlang::quo_text(quo_var)
+  } else {
+    var
+  }
 
+}
 
 #' SCI color palette
 #'

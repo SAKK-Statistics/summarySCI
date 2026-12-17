@@ -224,6 +224,7 @@ test_that("all documented statistics exist in the lookups", {
 test_that("tidyselect semantics work", {
   t <- tibble::tibble(x=1:10,y=NA)
   expect_setequal(col_names_tidyselect(t,vars=c(x,y)), c("x","y"))
+  expect_setequal(col_names_tidyselect(t,col_names_tidyselect(t,vars=c(x,y))), c("x","y"))
   expect_setequal(col_names_tidyselect(t,vars=c("x","y")), c("x","y"))
   expect_setequal(col_names_tidyselect(t,vars=all_of(c("x","y"))), c("x","y"))
   expect_setequal(col_names_tidyselect(t,vars=NULL), c("x","y"))
