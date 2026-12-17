@@ -399,6 +399,7 @@ col_name_single <- function(data, var = NULL) {
   } else if(rlang::quo_is_symbol(quo_var) && quo_var_text %in% names(data)) {
     rlang::quo_text(quo_var)
   } else {
+    warning("Please pass column name either as litteral or symbol")
     var
   }
 
