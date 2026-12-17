@@ -7,7 +7,7 @@
 #' Default to all variables present in the data except `group`.
 #'
 #' @param group A single column from `data`.
-#' Need to be specified with quotes, e.g. `"treatment"`.
+#' Can be given in quotes, e.g. `"treatment"`, or not, e.g. `treatment`.
 #' Summary statistics will be stratified according to this variable.
 #' Default to NULL. A maximum of 3 groups are currently supported.
 #' Character variables and a character group are shown in natural order
@@ -181,7 +181,7 @@ summaryByVisit<- function(data,
   if (is.numeric(data[[vars[[v]]]])==TRUE){
     tbl0 <- summaryByVisitContinuous(data,
                    vars = vars[[v]],
-                   group = group,
+                   group = {{ group }},
                    labels = labels[[v]],
                    stat_cont = stat_cont,
                    visit = visit,
@@ -198,7 +198,7 @@ summaryByVisit<- function(data,
   else{
     tbl0 <- summaryByVisitCategorical(data,
                                          vars = vars[[v]],
-                                         group = group,
+                                         group = {{ group }},
                                          labels = labels[[v]],
                                          stat_cat = stat_cat,
                                          visit = visit,
