@@ -47,6 +47,7 @@ test_that("summarizeSCI: tidy selection works", {
   expect_error(summarizeSCI(t, vars="z"))
   vars = c("x","y")
   expect_warning(res <- summarizeSCI(t, vars=vars))
+  expect_error(res <- summarizeSCI(t[1], vars=vars))
   expect_equal(res, summarizeSCI(t, c(x,y)))
 })
 

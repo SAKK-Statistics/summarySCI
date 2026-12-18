@@ -354,9 +354,6 @@ check_no_dates <- function(data, vars, group = NULL) {
   invisible(TRUE)
 }
 
-
-
-
 #' Resolve a column-name argument
 #'
 #' Turns the argument of a plotting function into column name(s). Accepts
@@ -381,7 +378,9 @@ col_names_tidyselect <- function(data, vars) {
     return(NULL)
   }
 
-  # This is brittle
+  # This is brittle, it means we cannot use indirection
+  # except if it’s via a variable name.
+  # I’d remove that
   if(rlang::quo_is_symbol(quo_vars) &&
      exists(rlang::quo_text(quo_vars)) &&
      typeof(vars) == "character") {
