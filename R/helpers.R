@@ -381,6 +381,7 @@ col_names_tidyselect <- function(data, vars) {
     return(NULL)
   }
 
+  # This is brittle
   if(rlang::quo_is_symbol(quo_vars) &&
      exists(rlang::quo_text(quo_vars)) &&
      typeof(vars) == "character") {
@@ -406,11 +407,10 @@ col_name_single <- function(data, var = NULL) {
             length(var) == 1) {
     warning("Please pass column name either as litteral or bare column name")
     var
-  } else if(typeof(var) == "character" &&
-            length(var) == 1) {
+  } else if((typeof(var) == "character" && length(var) == 1) || is.null(var)) {
     var
   } else {
-    stop(quo_var_text, " is neither a column name nor a character vector.")
+    stop(quo_var_text, " of value ", var, " is neither a quoted or bare column name nor a character vector of length 1.")
   }
 }
 

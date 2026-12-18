@@ -319,9 +319,9 @@ test_that("group with only one group gives an error", {
 })
 
 test_that("group must be a single existing column name", {
-  expect_error(lv_tbl(lv, vars = "nausea", group = c("arm", "nausea")), "single column name")
-  expect_error(lv_tbl(lv, vars = "nausea", group = 1), "single column name")
-  expect_error(lv_tbl(lv, vars = "nausea", group = "foo"), "'foo'")
+  expect_error(lv_tbl(lv, vars = "nausea", group = c("arm", "nausea")), "length 1")
+  expect_error(lv_tbl(lv, vars = "nausea", group = 1), "length 1")
+  expect_error(lv_tbl(lv, vars = "nausea", group = "foo"), "foo")
 })
 
 test_that("group given in vars is removed with a message", {

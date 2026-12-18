@@ -285,8 +285,8 @@ test_that("test = TRUE without group gives an error", {
 })
 
 test_that("group must be a single quoted column name", {
-  expect_error(st(st_small(), vars = "age", group = c("sex", "arm")), "single column name")
-  expect_error(st(st_small(), vars = "age", group = 1), "single column name")
+  expect_error(st(st_small(), vars = "age", group = c("sex", "arm")), "length 1")
+  expect_error(st(st_small(), vars = "age", group = 1), "length 1")
 })
 
 #test_that("vars must be a character vector", {
