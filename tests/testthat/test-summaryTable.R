@@ -3,7 +3,14 @@ testthat::test_that("Error when no data given", {
   testthat::expect_error(summaryTable(data = NULL))
 })
 
-
+testthat::test_that("No error on groups with no non-NA data",{
+ testthat::expect_no_error(
+   summaryTable(
+     data.frame(x=rep(c(1,NA),5),g=rep(1:2,5)),
+     group="g"
+   )
+ )
+})
 
 
 testthat::test_that("median and range are correct", {
