@@ -378,16 +378,6 @@ col_names_tidyselect <- function(data, vars) {
     return(NULL)
   }
 
-  # This is brittle, it means we cannot use indirection
-  # except if it’s via a variable name.
-  # I’d remove that
-  if(rlang::quo_is_symbol(quo_vars) &&
-     exists(rlang::quo_text(quo_vars)) &&
-     typeof(vars) == "character") {
-    warning("Please pass column names using tidy selection syntax.")
-    return(vars)
-  }
-
   pos <- tidyselect::eval_select(quo_vars, data = data)
   pos |> names() |> unique()
 }
