@@ -3,7 +3,8 @@
 #' @param data A data frame or tibble containing the data to be summarized.
 #'
 #' @param vars Variables to include in the summary table.
-#' Can be provided in the form of a [tidy selection](https://tidyselect.r-lib.org/articles/syntax.html).
+#' Can be provided in the form of a [tidy selection]
+#' (https://tidyselect.r-lib.org/articles/syntax.html).
 #' Default to all variables present in the data except `group`.
 #'
 #' @param group A single column from `data`.

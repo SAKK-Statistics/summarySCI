@@ -93,7 +93,7 @@ summarizeByVisitSCI <- function(data, vars = NULL, group = NULL, labels = NULL,
   vars <- col_names_tidyselect(data, {{ vars }})
   group <- col_name_single(data, {{ group }})
 
-  tbl <- summaryByVisit(data, vars = {{ vars }}, group = group, labels = labels,
+  tbl <- summaryByVisit(data, vars = {{ vars }}, group = {{ group }}, labels = labels,
                         stat_cont = stat_cont, stat_cat = stat_cat,
                         visit = visit, order = order, visitgroup = visitgroup,
                         missing = missing, missing_percent = missing_percent,

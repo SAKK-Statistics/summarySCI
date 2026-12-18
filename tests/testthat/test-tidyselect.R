@@ -1,11 +1,47 @@
 
 
+test_that("summaryByVisit: tidy selection works", {
+  t <- data.frame(x=1:20, y=20:1, z=11:30, v=rep(c(1,2),times=10))
+  expect_equal(
+    summaryByVisit(t, vars=x, visit="v"),
+    summaryByVisit(t, vars="x", visit="v")
+  )
+  expect_equal(
+    summaryByVisit(t, vars=!c(y,v), visit="v"),
+    summaryByVisit(t, vars=c(x,z), visit="v")
+  )
+  expect_equal(
+    summaryByVisit(t, vars=c(x,z), visit="v"),
+    summaryByVisit(t, vars=c("x","z"), visit="v")
+  )
+})
+
+test_that("summarizeByVisitSCI: tidy selection works", {
+  t <- data.frame(x=1:20, y=20:1, z=11:30, v=rep(c(1,2),times=10))
+  expect_equal(
+    summarizeByVisitSCI(t, vars=x, visit="v"),
+    summarizeByVisitSCI(t, vars="x", visit="v")
+  )
+  expect_equal(
+    {res1<-summarizeByVisitSCI(t, vars=!c(y,v), visit="v"); print(res1); res1},
+    {res2<-summarizeByVisitSCI(t, vars=c(x,z), visit="v"); print(res2); res2}
+  )
+  expect_identical(
+    summarizeByVisitSCI(t, vars=c(x,z), visit="v"),
+    summarizeByVisitSCI(t, vars=c("x","z"), visit="v")
+  )
+})
+
 test_that("summarizeSCI: tidy selection works", {
   t <- data.frame(x=1,y=2,xx=3,yy=4)
-  expect_equal(summarizeSCI(t, vars=x), summarizeSCI(t, vars="x"))
-  expect_equal(summarizeSCI(t, vars=x), summarizeSCI(t, vars=c("x","x")))
-  expect_equal(summarizeSCI(t, vars=-xx), summarizeSCI(t, vars=c("x","y", "yy")))
-  expect_equal(summarizeSCI(t, vars= x | starts_with("y")), summarizeSCI(t, vars=c("x","y","yy")))
+  expect_equal(summarizeSCI(t, vars=x),
+               summarizeSCI(t, vars="x"))
+  expect_equal(summarizeSCI(t, vars=x),
+               summarizeSCI(t, vars=c("x","x")))
+  expect_equal(summarizeSCI(t, vars=-xx),
+               summarizeSCI(t, vars=c("x","y", "yy")))
+  expect_equal(summarizeSCI(t, vars= x | starts_with("y")),
+               summarizeSCI(t, vars=c("x","y","yy")))
   expect_error(summarizeSCI(t, vars=z))
   expect_error(summarizeSCI(t, vars="z"))
   vars = c("x","y")

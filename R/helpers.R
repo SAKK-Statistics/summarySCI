@@ -387,6 +387,7 @@ col_names_tidyselect <- function(data, vars) {
     warning("Please pass column names using tidy selection syntax.")
     return(vars)
   }
+
   pos <- tidyselect::eval_select(quo_vars, data = data)
   pos |> names() |> unique()
 }
@@ -396,16 +397,43 @@ col_name_single <- function(data, var = NULL) {
   quo_var_text <- rlang::quo_text(quo_var)
   if(rlang::quo_is_null(quo_var)) {
     NULL
-  } else if(rlang::quo_is_symbol(quo_var) && quo_var_text %in% names(data)) {
-    rlang::quo_text(quo_var)
-  } else {
-    if(rlang::quo_is_symbol(quo_var)) {
-      warning("Please pass column name either as litteral or symbol")
-    }
+  } else if(rlang::quo_is_symbol(quo_var) &&
+            quo_var_text %in% names(data)) {
+    quo_var_text
+  } else if(rlang::quo_is_symbol(quo_var) &&
+            exists(quo_var_text) &&
+            typeof(var) == "character" &&
+            length(var) == 1) {
+    warning("Please pass column name either as litteral or bare column name")
     var
+  } else if(typeof(var) == "character" &&
+            length(var) == 1) {
+    var
+  } else {
+    stop(quo_var_text, " is neither a column name nor a character vector.")
   }
-
 }
+
+col_name_single_or_character <- function(data, var = NULL) {
+  quo_var <- rlang::enquo(var)
+  quo_var_text <- rlang::quo_text(quo_var)
+  if(rlang::quo_is_null(quo_var)) {
+    NULL
+  } else if(rlang::quo_is_symbol(quo_var) &&
+            quo_var_text %in% names(data)) {
+    quo_var_text
+  } else if(rlang::quo_is_symbol(quo_var) &&
+            exists(quo_var_text) &&
+            typeof(var) == "character") {
+    warning("Please pass column name either as litteral or bare column name")
+    var
+  } else if (typeof(var) == "character") {
+    var
+  } else {
+    stop(quo_var_text, " is neither a column name nor a character vector.")
+  }
+}
+
 
 #' SCI color palette
 #'

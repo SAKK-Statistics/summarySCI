@@ -18,9 +18,7 @@
 #'   the segments can add up to more than 100%.
 #'
 #' @param data A data frame or tibble containing the data to be plotted.
-#' @param var Name of the column(s) in `data` to be stacked. A single column
-#' supports bare or quoted names; several columns are given as a character
-#' vector.
+#' @param var Name of the column(s) in `data` to be stacked.
 #' @param order Name of the column in `data` containing the time points of
 #' interest. Numeric time points are sorted numerically; factors keep their
 #' level order; character values are sorted by the number they contain (e.g.

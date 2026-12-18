@@ -6,12 +6,13 @@
 #' @param data A data frame or tibble containing the data to be summarized.
 #'
 #' @param vars Variables to include in the summary table.
-#' Need to be specified with quotes, e.g. `"age"` or `c("age", "response")`.
-#' Default to
-#' all variables present in the data except `group`.
+#' Can be provided in the form of a
+#' [tidy selection](https://tidyselect.r-lib.org/articles/syntax.html).
+#' Default to all variables present in the data except `group`.
 #'
 #' @param group A single column from `data`.
-#' Need to be specified with quotes, e.g. `"treatment"`.
+#' #' Can be specified with quotes, e.g. `"treatment"`, or as a bare name, e.g.
+#' `treatment`
 #' Summary statistics will be stratified according to this variable.
 #' Default to NULL.
 #'
