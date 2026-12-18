@@ -180,6 +180,8 @@ summaryTable <- function(data,
 # Settings and input checks ----------------------------------------------------
 #
 
+  # Checks that vars are contained in names(data), etc, already done in
+  # those functions
   vars <- col_names_tidyselect(data, {{ vars }})
   group <- col_name_single(data, {{ group }})
 
@@ -189,36 +191,9 @@ summaryTable <- function(data,
   }
   data <- as.data.frame(data)
 
-  ## group exists in data -----
-  if (!is.null(group)) {
-    if (!is.character(group) || length(group) != 1) {
-      stop("'group' must be a single column name in quotes, e.g. group = \"treatment\".",
-           call. = FALSE)
-    }
-    if (!group %in% names(data)) {
-      stop("Column '", group, "' (given in 'group') was not found in 'data'.",
-           call. = FALSE)
-    }
-  }
-
-
-  ## vars exist in data -----
-  if (!is.null(vars)) {
-    if (!is.character(vars)) {
-      stop("'vars' must be a character vector of column names, e.g. vars = c(\"age\", \"sex\").",
-           call. = FALSE)
-    }
-    missing_vars <- setdiff(vars, names(data))
-    if (length(missing_vars) > 0) {
-      stop("The following column(s) given in 'vars' were not found in 'data': ",
-           paste(missing_vars, collapse = ", "), ".",
-           call. = FALSE)
-    }
-    # group should not also be summarized as a variable
-    if (!is.null(group) && group %in% vars) {
-      vars <- setdiff(vars, group)
-      message("'", group, "' was removed from 'vars' because it is used as 'group'.")
-    }
+  if (!is.null(group) && !is.null(vars) && group %in% vars) {
+    vars <- setdiff(vars, group)
+    message("'", group, "' was removed from 'vars' because it is used as 'group'.")
   }
 
 

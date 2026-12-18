@@ -122,6 +122,7 @@ summaryByVisit<- function(data,
 
   vars <- col_names_tidyselect(data, {{ vars }})
   group <- col_name_single(data, {{ group }})
+  visit <- col_name_single(data, {{ visit }})
 
   #initial checks (returns the labels named by vars, also for unnamed labels)
   chk <- check_summaryByVisit_args(
