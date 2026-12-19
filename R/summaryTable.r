@@ -187,7 +187,7 @@ summaryTable <- function(data,
 
   vars <- col_names_tidyselect(data, {{ vars }})
   group <- col_names_tidyselect(data, {{ group }})
-  print(group)
+
   ## a single group allowed
   if (!is.null(group) && length(group) != 1) {
     stop("'group' must select a single column", call. = FALSE)
