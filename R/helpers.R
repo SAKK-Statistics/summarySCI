@@ -374,6 +374,16 @@ col_names <- function(sub, val_fun) {
   if (is.character(val)) val else deparse(sub)
 }
 
+col_names_tidyselect <- function(data, vars) {
+  quo_vars <- rlang::enquo(vars)
+  if(rlang::quo_is_null(quo_vars)) {
+    return(NULL)
+  }
+
+  # TODO: maybe use the `env` argument for better error messages?
+  pos <- tidyselect::eval_select(quo_vars, data = data)
+  pos |> names() |> unique()
+}
 
 
 #' SCI color palette

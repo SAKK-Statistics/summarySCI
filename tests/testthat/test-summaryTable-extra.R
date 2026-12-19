@@ -285,17 +285,21 @@ test_that("test = TRUE without group gives an error", {
 })
 
 test_that("group must be a single quoted column name", {
-  expect_error(st(st_small(), vars = "age", group = c("sex", "arm")), "single column name")
-  expect_error(st(st_small(), vars = "age", group = 1), "single column name")
+  expect_error(st(st_small(), vars = "age", group = c("sex", "arm")), "single column")
+  # NOTE (RBO): tidyselection accepts position
+  # expect_error(st(st_small(), vars = "age", group = 1), "single column")
 })
 
-test_that("vars must be a character vector", {
-  expect_error(st(st_small(), vars = 1:2), "character vector")
-})
+# NOTE (RBO): tidyselection accepts position
+#test_that("vars must be a character vector", {
+#  expect_error(st(st_small(), vars = 1:2), "character vector")
+#})
 
+# NOTE (RBO): with tidyselect, it doesn’t by default tell all variable names
+# that are not in the dataframe.
 test_that("unknown variables are named in the error", {
-  expect_error(st(st_small(), vars = c("age", "foo", "bar")), "foo, bar")
-  expect_error(st(st_small(), vars = "age", group = "foo"), "'foo'")
+  expect_error(st(st_small(), vars = c("age", "foo", "bar")), "foo")
+  expect_error(st(st_small(), vars = "age", group = "foo"), "foo")
 })
 
 

@@ -59,7 +59,7 @@ test_that("several Yes/No columns are counted against the number of patients", {
 
 test_that("informative errors", {
   d <- hb_fixture()
-  expect_error(stackedbarplotSCI(d, nope), "not found")
+  expect_error(stackedbarplotSCI(d, nope), "doesn't exist")
   expect_error(draw_quietly(stackedbarplotSCI(d, hb_cat, group = Arm,
                                               group_names = "only one")),
                "one entry per group")

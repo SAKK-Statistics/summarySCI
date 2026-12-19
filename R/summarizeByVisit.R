@@ -90,9 +90,14 @@ summarizeByVisitSCI <- function(data, vars = NULL, group = NULL, labels = NULL,
   plot_cont <- match.arg(plot_cont)
   check_wrapper_args(plot_args, type, word_output)
 
-  tbl <- summaryByVisit(data, vars = vars, group = group, labels = labels,
+  vars <- col_names_tidyselect(data, {{ vars }})
+  group <- col_names_tidyselect(data, {{ group }})
+  visit <- col_names_tidyselect(data, {{ visit }})
+
+
+  tbl <- summaryByVisit(data, vars = !!vars, group = !!group, labels = labels,
                         stat_cont = stat_cont, stat_cat = stat_cat,
-                        visit = visit, order = order, visitgroup = visitgroup,
+                        visit = !!visit, order = order, visitgroup = visitgroup,
                         missing = missing, missing_percent = missing_percent,
                         missing_text = missing_text,
                         continuous_as_categorical = continuous_as_categorical,

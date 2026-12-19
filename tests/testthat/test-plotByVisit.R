@@ -22,7 +22,7 @@ continuous_truth <- function(d, var, group_col, res, fun) {
 
 check_continuous <- function(d, var, group_col, stat_cont, fun, digits = 2,
                              k = 1, ...) {
-  tbl <- summaryByVisit(d, as_flex_table = FALSE, vars = var, group = group_col, visit = "visit",
+  tbl <- summaryByVisit(d, as_flex_table = FALSE, vars = {{var}}, group = {{group_col}}, visit = "visit",
                         stat_cont = stat_cont, digits_cont = digits, ...)
   res <- draw_quietly(plotByVisit(tbl))
   truth <- continuous_truth(d, var, group_col, res, fun)
@@ -97,7 +97,7 @@ test_that("visits are plotted in the order of the table rows", {
 # --- Categorical -------------------------------------------------------------
 
 check_categorical <- function(d, var, group_col, ...) {
-  tbl <- summaryByVisit(d, as_flex_table = FALSE, vars = var, group = group_col, visit = "visit", ...)
+  tbl <- summaryByVisit(d, as_flex_table = FALSE, vars = {{var}}, group = {{group_col}}, visit = "visit", ...)
   res <- draw_quietly(plotByVisit(tbl))
   expect_equal(res$type, "categorical")
   for (g in dimnames(res$counts)[[2]]) for (v in dimnames(res$counts)[[3]]) {

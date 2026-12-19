@@ -83,7 +83,7 @@ test_that("N columns are correctly placed in all combinations of options", {
     for (ci in c(FALSE, TRUE)) for (an in c(FALSE, TRUE)) {
       if (is.null(grp) && (te || ov)) next
       lab <- paste("group", !is.null(grp), "overall", ov, "test", te, "ci", ci, "add_n", an)
-      tbl <- lv_tbl(lv, vars = c("nausea", "fatigue"), group = grp, overall = ov,
+      tbl <- lv_tbl(lv, vars = c("nausea", "fatigue"), group = !!grp, overall = ov,
                     test = te, ci = ci, add_n = an)
       cols <- names(tbl$table_body)
       pos  <- function(x) match(x, cols)
@@ -319,9 +319,11 @@ test_that("group with only one group gives an error", {
 })
 
 test_that("group must be a single existing column name", {
-  expect_error(lv_tbl(lv, vars = "nausea", group = c("arm", "nausea")), "single column name")
-  expect_error(lv_tbl(lv, vars = "nausea", group = 1), "single column name")
-  expect_error(lv_tbl(lv, vars = "nausea", group = "foo"), "'foo'")
+  expect_error(lv_tbl(lv, vars = "nausea", group = c("arm", "nausea")), "single column")
+  # NOTE (RBO): tidy selection supports positions
+  #expect_error(lv_tbl(lv, vars = "nausea", group = 1), "single column name")
+  expect_error(lv_tbl(lv, vars = "nausea", group = 1), "No more vars")
+  expect_error(lv_tbl(lv, vars = "nausea", group = "foo"), "foo")
 })
 
 test_that("group given in vars is removed with a message", {
