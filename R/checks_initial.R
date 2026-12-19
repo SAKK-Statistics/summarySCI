@@ -21,13 +21,17 @@ check_summaryByVisit_args <- function(data, vars, group, labels,
                                       as_flex_table, border,
                                       word_output, file_path) {
 
-  # ---- small helpers -------------------------------------------------------- #
+  # TODO (RBO): Adapt this function knowing that tidy selection
+  # already "takes care" of some checks.
+
   abort     <- function(...) stop(paste0(...), call. = FALSE)
   is_string <- function(x) is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
   is_flag   <- function(x) is.logical(x) && length(x) == 1L && !is.na(x)
   is_digits <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x) &&
     x >= 0 && x == round(x)
   q         <- function(x) paste0('"', x, '"', collapse = ", ")
+
+  # TODO (RBO): this is not needed if tidy selection is used.
   check_col <- function(x, arg) {
     if (!is_string(x))
       abort("`", arg, "` must be a single column name in quotes, e.g. `",
