@@ -79,7 +79,12 @@ summarizeSCI <- function(data, vars = NULL, group = NULL, labels = NULL,
   vars <- col_names_tidyselect(data, {{ vars }})
   group <- col_names_tidyselect(data, {{ group }})
 
-  tbl <- summaryTable(data, vars = all_of(vars), group = all_of(group),
+  # NOTE (RBO): instead of `!!vars` and `!!group`, one could use
+  # `all_of(vars)` and `all_of_(group)`, but then inside of summaryTable,
+  # assuming `vars == character(0)` for instance, we would hit an error.
+  # TODO: It might make sense then to accept vectors of length zero for `vars`
+  # and `group`, interpreted as equal to `NULL` presumably?
+  tbl <- summaryTable(data, vars = !!vars, group = !!group,
                       labels = labels, stat_cont = stat_cont, stat_cat = stat_cat,
                       missing = missing, missing_percent = missing_percent,
                       missing_text = missing_text, ...,

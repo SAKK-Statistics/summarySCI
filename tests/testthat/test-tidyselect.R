@@ -2,6 +2,8 @@ test_that("summarizeSCI: group selection works", {
   t <- data.frame(x=1:10,y=2:11,xx=3,yy=4)
   expect_equal(summarizeSCI(t, vars=x, group=y),
                summarizeSCI(t, vars="x", group="y"))
+  expect_equal(summarizeSCI(t, vars=x),
+               summarizeSCI(t, vars="x", group=NULL))
   vxy <- c("x","y")
   vy <- "y"
   expect_equal(summarizeSCI(t, vars=!!vxy, group=!!vy),

@@ -380,6 +380,7 @@ col_names_tidyselect <- function(data, vars) {
     return(NULL)
   }
 
+  # TODO: maybe use the `env` argument for better error messages?
   pos <- tidyselect::eval_select(quo_vars, data = data)
   pos |> names() |> unique()
 }
