@@ -1,0 +1,59 @@
+test_that("tidyselect semantics work", {
+  t <- data.frame(x=1:10,y=NA)
+  expect_setequal(col_names_tidyselect(t,vars=c(x,y)), c("x","y"))
+  expect_setequal(col_names_tidyselect(t,col_names_tidyselect(t,vars=c(x,y))), c("x","y"))
+  expect_setequal(col_names_tidyselect(t,vars=c("x","y")), c("x","y"))
+  expect_setequal(col_names_tidyselect(t,vars=all_of(c("x","y"))), c("x","y"))
+  expect_equal(col_names_tidyselect(t,vars=NULL), NULL)
+  expect_setequal(col_names_tidyselect(t,vars=-x), "y")
+  expect_setequal(col_names_tidyselect(t,vars=c(x,x)), "x")
+  expect_equal(col_names_tidyselect(t,vars=x|x), "x")
+  expect_setequal(col_names_tidyselect(t,vars=any_of("z")|x), "x")
+  expect_error(col_names_tidyselect(t,vars=z))
+
+  # names stored in an external vector
+  vars <- c("x","y")
+  expect_warning(res <- col_names_tidyselect(t,vars=vars))
+  expect_equal(res, c("x", "y"))
+  expect_equal(col_names_tidyselect(t,vars=all_of(vars)),
+               col_names_tidyselect(t, c("x","y")))
+  expect_equal(col_names_tidyselect(t,vars=!!vars),
+               col_names_tidyselect(t, c("x","y")))
+  expect_equal(col_names_tidyselect(t,vars=!!vars[1:2]),
+               col_names_tidyselect(t, c("x","y")))
+  expect_equal(col_names_tidyselect(t,vars=(function() vars)()),
+               col_names_tidyselect(t, c("x","y")))
+}
+)
+
+test_that("summaryTable: tidy selection works", {
+  t <- data.frame(x=1,y=2,xx=3,yy=4)
+  expect_equal(summaryTable(t, vars=x),
+               summaryTable(t, vars="x"))
+  expect_equal(summaryTable(t, vars=x),
+               summaryTable(t, vars=c("x","x")))
+  expect_equal(summaryTable(t, vars=-xx),
+               summaryTable(t, vars=c("x","y", "yy")))
+  expect_equal(summaryTable(t, vars= x | starts_with("y")),
+               summaryTable(t, vars=c("x","y","yy")))
+  expect_error(summaryTable(t, vars=z))
+  expect_error(summaryTable(t, vars="z"))
+
+  vars = c("x","y")
+  expect_warning(res <- summaryTable(t, vars=vars))
+  expect_equal(res, summaryTable(t, c(x,y)))
+  expect_equal(summaryTable(t, vars=!!vars),
+               summaryTable(t, c(x,y)))
+  expect_equal(summaryTable(t, vars=all_of(vars)),
+               summaryTable(t, c(x,y)))
+})
+
+test_that("summaryTable: group selection works", {
+  t <- data.frame(x=1:10,y=2:11,xx=3,yy=4)
+  expect_equal(summaryTable(t, vars="x", group=y),
+               summaryTable(t, vars="x", group="y"))
+  # group name in external vector
+  g <- "y"
+  expect_equal(summaryTable(t, vars="x", group=!!g),
+               summaryTable(t, vars="x", group="y"))
+})
