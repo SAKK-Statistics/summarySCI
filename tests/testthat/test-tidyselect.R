@@ -1,4 +1,23 @@
-test_that("summarizeSCI: group selection works", {
+sbv_fixture <- function() {
+  d <- hb_fixture()
+  set.seed(7)
+  d$score <- sample(c(1, 2, 10), nrow(d), replace = TRUE)   # numeric levels
+  d
+}
+
+# TODO (RBO): I cannot use SummarizeByVisitSCI instead of summaryByVisit because
+# I get a strange error whose origin I’m not sure about.
+test_that("summarizeByVisitSCI: tidy selection works", {
+  d <- sbv_fixture()
+  expect_equal(
+    summaryByVisit(d, vars = starts_with("hb") & ends_with("hb"),
+                      group = Arm,  visit = "visit"),
+    summaryByVisit(d, vars = hb, group = "Arm", visit = visit)
+  )
+})
+
+
+test_that("summarizeSCI: tidy selection works", {
   t <- data.frame(x=1:10,y=2:11,xx=3,yy=4)
   expect_equal(summarizeSCI(t, vars=x, group=y),
                summarizeSCI(t, vars="x", group="y"))

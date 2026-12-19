@@ -139,6 +139,9 @@ summaryLevels <- function(data,
   # make sur data is a data frame
   data <- as.data.frame(data)
 
+  vars <- col_names_tidyselect(data, {{ vars }})
+  group <- col_names_tidyselect(data, {{ group }})
+
   # ---- group: a single existing column with at least 2 groups ------------- #
   # Any number of groups is supported. Rows with a missing group are removed
   # (before, they were set to 0 below and shown as an extra group "0").
