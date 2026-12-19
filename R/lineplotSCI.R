@@ -151,6 +151,10 @@ lineplotSCI <- function(data, var, order, group = NULL,
   if (missing(var) || missing(order)) stop("'var' and 'order' must be specified.")
   data <- as.data.frame(data)
 
+  # TODO: should I convert the four `col_names` lines below to use
+  # `col_names_tidyselect` ? I think if tidyselection is really wanted, better
+  # make its usage uniform everywhere, instead of mixed use.
+
   # Accept quoted ("x") and unquoted (x) column names; 'visit' may also be a
   # vector of labels
   var_name   <- col_names(substitute(var),   function() var)

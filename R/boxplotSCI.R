@@ -162,6 +162,11 @@ boxplotSCI <- function(data,
   if (missing(data)) stop("'data' must be specified.")
   data <- as.data.frame(data)
 
+
+  # TODO: should I convert the four `col_names` lines below to use
+  # `col_names_tidyselect` ? I think if tidyselection is really wanted, better
+  # make its usage uniform everywhere, instead of mixed use.
+
   # Accept quoted ("x") and unquoted (x) column names, like the other plots
   var   <- col_names(substitute(var),   function() var)
   group <- col_names(substitute(group), function() group)

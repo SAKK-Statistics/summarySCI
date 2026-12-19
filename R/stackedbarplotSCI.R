@@ -183,11 +183,17 @@ stackedbarplotSCI <- function(data, var, order = NULL, visit = NULL,
   data <- as.data.frame(data)
   scale <- match.arg(scale)
 
+
+  var_name <- col_names_tidyselect(data, {{ var }})
+  group_name <- col_names_tidyselect(data, {{ group }})
+
+  # TODO: should I convert the remaining three `col_names` lines below to use
+  # `col_names_tidyselect` ? I think if tidyselection is really wanted, better
+  # make its usage uniform everywhere, instead of mixed use.
+
   # Accept quoted ("x", c("x", "y")) and unquoted (x) column names
-  var_name   <- col_names(substitute(var),   function() var)
   order_name <- col_names(substitute(order), function() order)
   visit_name <- col_names(substitute(visit), function() visit)
-  group_name <- col_names(substitute(group), function() group)
   id_name    <- col_names(substitute(id),    function() id)
 
   missing_cols <- setdiff(c(var_name, order_name, visit_name, group_name, id_name),
