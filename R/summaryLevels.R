@@ -146,17 +146,16 @@ summaryLevels <- function(data,
   # Any number of groups is supported. Rows with a missing group are removed
   # (before, they were set to 0 below and shown as an extra group "0").
   if (!is.null(group)) {
-    if (!is.character(group) || length(group) != 1) {
-      stop("'group' must be a single column name in quotes, e.g. group = \"arm\".",
-           call. = FALSE)
-    }
-    if (!group %in% names(data)) {
-      stop("Column '", group, "' (given in 'group') was not found in 'data'.",
+    if (length(group) != 1) {
+      stop("'group' must define a single column name.",
            call. = FALSE)
     }
     if (!is.null(vars) && group %in% vars) {
       vars <- setdiff(vars, group)
       message("'", group, "' was removed from 'vars' because it is used as 'group'.")
+      if(length(vars) == 0) {
+        stop("No more vars after removing group.", call. = FALSE)
+      }
     }
     n_na_group <- sum(is.na(data[[group]]))
     if (n_na_group > 0) {

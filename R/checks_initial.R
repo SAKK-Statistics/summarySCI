@@ -50,7 +50,7 @@ check_summaryByVisit_args <- function(data, vars, group, labels,
 
   # ---- group ----------------------------------------------------------------- #
   if (!is.null(group)) {
-    check_col(group, "group")                                        # H10, H11
+    # check_col(group, "group")                                        # H10, H11
     # F16
     if (identical(group, visit))
       abort("`group` and `visit` must be different columns.")
