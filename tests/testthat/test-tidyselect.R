@@ -14,6 +14,11 @@ test_that("summarizeByVisitSCI: tidy selection works", {
                       group = Arm,  visit = "visit"),
     summaryByVisit(d, vars = hb, group = "Arm", visit = visit)
   )
+    expect_equal(
+    summarizeByVisitSCI(d, vars = starts_with("hb") & ends_with("hb"),
+                      group = Arm,  visit = "visit", type="table"),
+    summarizeByVisitSCI(d, vars = hb, group = "Arm", visit = visit, type="table")
+  )
 })
 
 
