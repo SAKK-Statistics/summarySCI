@@ -3,8 +3,37 @@ testthat::test_that("Error when no data given", {
   testthat::expect_error(summaryTable(data = NULL))
 })
 
+testthat::test_that("No CI error on empty groups",{
+ df <- data.frame(x=rep(c(1,NA),5), y=1:10, z=NA, g=rep(1:2,5))
+ testthat::expect_no_warning(summaryTable(df,"x",group="g"))
+ testthat::expect_warning(summaryTable(df,"x",group="g", ci=T), ": x.")
+ testthat::expect_no_warning(summaryTable(df,"x", ci=T))
+ testthat::expect_error(summaryTable(df,"z", ci=T), "only contain NA")
+ # TODO (RBO): Test that the conf.ints really are displayed where they need to be.
+})
 
-
+testthat::test_that("No CI error on empty groups, ’real-life’ example",{
+  df <- data.frame(
+    lot = c(2, 2, 7, 5, 3, 9, 3, 3, 9, 2, 5, 2, 3, 7, 5, 2, 5, 5, 1, 7, 5, 2, 9,
+            3, 6, 9, 3, 5, 2, 3, 5, 2, 2, 9, 3, 3, 2, 3, 3, 3),
+    a = c(-1.163, NA, -0.002, NA, NA, NA, NA, NA, NA, NA, -1., NA, NA, NA, NA,
+          NA, 0, NA, NA, NA, NA, NA, NA, NA, -0.9, -1., NA, NA, 1., NA, NA, NA,
+          NA, -0.3, 0.2, NA, NA, NA, NA, NA),
+    b = c(NA, -0.07, NA, NA, NA, -1., NA, -0.7, NA, NA, NA, NA, NA, NA, NA, NA,
+          NA, NA, NA, NA, NA, NA, 0.09, NA, NA, NA, NA, NA, NA, -0.9, NA, NA,
+          NA, NA, NA, NA, NA, 0.6, NA, NA),
+    c = c(NA, NA, 1., 1., NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+          NA, NA, NA, NA, NA, NA, 1., NA, NA, NA, NA, NA, NA, 0.9, NA, 0.2, NA,
+          NA, NA, NA, NA, NA, NA),
+    d = c(NA, NA, NA, NA, 0, NA, 0, NA, 0, 0, NA, 0, 0, -1.099, -1., 0, NA,
+          -0.8, 0.9, -0.5, 1., -0.1, NA, NA, NA, NA, 0, 0, NA, NA, NA, 0, NA,
+          NA, NA, 0, 0, NA, 0, 0)
+  )
+  testthat::expect_warning(
+    summarizeSCI(data = df, type = "table", vars = c("a", "b", "c", "d"),
+                 group = "lot", missing=F, ci=T)
+  )
+})
 
 testthat::test_that("median and range are correct", {
   trial <- gtsummary::trial
@@ -569,7 +598,11 @@ test_that("CI for continuous variables is correct (t.test and wilcox.test)", {
   skip_on_cran()
   trial <- gtsummary::trial
   x <- trial$age[!is.na(trial$age)]
-  tbl_t <- summaryTable(trial, vars = "age", ci = TRUE, ci_cont = "t.test",
+  # Note (RBO): added the stat_cont argument in order to not get gtsummary
+  # complaining about mean not being in the primary table:
+  # https://github.com/ddsjoberg/gtsummary/blob/c090c6b92db/R/add_ci.R#L168
+  tbl_t <- summaryTable(trial, vars = "age", stat_cont = "mean_sd",
+                        ci = TRUE, ci_cont = "t.test",
                         digits_cont = 2, as_flex_table = FALSE)
   tbl_w <- summaryTable(trial, vars = "age", ci = TRUE, ci_cont = "wilcox.test",
                         digits_cont = 2, as_flex_table = FALSE)
@@ -582,7 +615,10 @@ test_that("conf_level is used", {
   skip_on_cran()
   trial <- gtsummary::trial
   x <- trial$age[!is.na(trial$age)]
-  tbl <- summaryTable(trial, vars = "age", ci = TRUE, ci_cont = "t.test", conf_level = 0.9,
+
+  # Note (RBO): added the stat_cont argument here too (see comment above).
+  tbl <- summaryTable(trial, vars = "age", stat_cont = "mean_sd",
+                      ci = TRUE, ci_cont = "t.test", conf_level = 0.9,
                       digits_cont = 2, as_flex_table = FALSE)
   expect_rounded(get_ci(tbl, "age"), stats::t.test(x, conf.level = 0.9)$conf.int, 2)
 })

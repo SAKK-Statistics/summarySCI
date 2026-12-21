@@ -287,6 +287,10 @@ summaryTable <- function(data,
     vars <- vars[!all_na]
   }
 
+  if (length(vars) == 0) {
+    stop("All columns selected only contain NA.")
+  }
+
   ## Dichotomous variables to be shown as categorical -----
   dich_as_cat <- intersect(dichotomous_as_categorical, vars)
 
@@ -410,7 +414,8 @@ if (length(numeric_vars_2) == 0) {
   continuous_vars_2 <- character(0)
 }
 
-
+# Note (RBO): this fails if `vars` is empty
+# So we need to ensure it isn’t, higher up.
 dichotomous_vars_2 <- vars[
   sapply(data_missing_as_level[vars], function(x) {
     values <- unique(as.character(na.omit(x)))
@@ -454,8 +459,6 @@ if (length(numeric_vars) == 0) {
   continuous_vars <- character(0)
 }
 
-
-
 dichotomous_vars <- vars[
   sapply(data[vars], function(x) {
     values <- unique(as.character(na.omit(x)))
@@ -497,6 +500,52 @@ maybe_overall <- function(tbl, use = TRUE) {
   }
 }
 
+# variables that have at least one empty group
+vars_empty_groups <- data |>
+  select(all_of(vars), all_of(group)) |>
+  summarize(.by=all_of(group),
+    across(all_of(vars), ~ all(is.na(.x)))
+  ) |>
+  summarize(
+    across(all_of(vars), ~ any(.x))
+  )
+vars_empty_groups <- names(vars_empty_groups)[vars_empty_groups[1,] |> unlist()]
+
+if(ci && length(vars_empty_groups)!=0) {
+  warning("The following columns have at least one group with only missing ",
+          "values: ",
+          paste0(vars_empty_groups, collapse=", "),
+          ". No confidence interval computed for them.")
+}
+
+# Note (RBO): I would have wanted to just put `setdiff(...)` as `include`
+# parameter in `add_ci`, but in case it is empty, `add_ci` gets confused, hence
+# having to add this condition `any_ci`.
+# TODO (RBO): length() == 0 can be tested with rlang::is_empty
+any_ci <- ci && (length(setdiff(vars, vars_empty_groups)) > 0)
+
+maybe_add_ci <- function(tbl) {
+  if (any_ci) {
+    tbl |>
+      add_ci(
+        include = all_of(setdiff(vars, vars_empty_groups)),
+        method = list(
+          all_continuous() ~ ci_cont,
+          all_categorical() ~ ci_cat_gt
+        ),
+        style_fun = list(
+          all_continuous() ~ purrr::partial(style_number, digits = digits_cont),
+          all_categorical() ~ purrr::partial(style_number, digits = digits_cat, scale = 100)
+        ),
+        conf.level = conf_level,
+        statistic = list(
+          all_continuous() ~ "[{conf.low}, {conf.high}]",
+          all_categorical() ~ "[{conf.low}%, {conf.high}%]"))
+  } else {
+    tbl
+  }
+}
+
 ## Put the N column (from add_n) before the Overall column
 n_before_overall <- function(tbl) {
   cols <- names(tbl$table_body)
@@ -519,20 +568,7 @@ n_before_overall <- function(tbl) {
                                            missing_text = missing_text,
                                            digits = list(all_categorical() ~ digits_cat_vec,
                                                          all_continuous() ~ digits_cont_vec)) |>
-  maybe_overall() |>
-        add_ci(method = list(all_continuous() ~ ci_cont,
-                             all_categorical() ~ ci_cat_gt),
-
-
-               style_fun = list(
-                 all_continuous() ~ purrr::partial(style_number, digits = digits_cont),
-                 all_categorical() ~ purrr::partial(style_number, digits = digits_cat, scale = 100)
-               ),
-
-
-               conf.level = conf_level,
-               statistic = list(all_continuous() ~ "[{conf.low}, {conf.high}]",
-                                (all_categorical() ~ "[{conf.low}%, {conf.high}%]")))|>
+  maybe_overall() |> maybe_add_ci()|>
     add_stat(
       fns = everything() ~ add_by_n
     ) %>%
@@ -571,15 +607,7 @@ tbl_missing_percent <- data_missing_as_level|>
                          missing_text = missing_text,
                          digits = list(all_categorical() ~ digits_cat_vec,
                                        all_continuous() ~ digits_cont_vec)) |>
-  maybe_overall(use = missing_percent != "both") |>
-  add_ci(method = list(all_continuous() ~ ci_cont,
-                       all_categorical() ~ ci_cat_gt),
-         style_fun = list(
-           all_continuous() ~ purrr::partial(style_number, digits = digits_cont),
-           all_categorical() ~ purrr::partial(style_number, digits = digits_cat, scale = 100)),
-         conf.level = conf_level,
-         statistic = list(all_continuous() ~ "[{conf.low}, {conf.high}]",
-                                (all_categorical() ~ "[{conf.low}%, {conf.high}%]")))  %>%
+  maybe_overall(use = missing_percent != "both") |> maybe_add_ci()  %>%
         modify_table_body(
           ~ .x %>%
             left_join(n_values, by = "variable") %>%
@@ -697,13 +725,6 @@ if(test == TRUE){
       }
     })
 }
-
-## 5. CI  FALSE -----
-        if(ci == FALSE){
-           tbl_return <- tbl_return%>%
-             modify_column_hide(starts_with("ci_")) %>%
-             remove_abbreviation("CI = Confidence Interval")
-        }
 
 ## 6. add_n FALSE -----
         if(add_n == FALSE){
