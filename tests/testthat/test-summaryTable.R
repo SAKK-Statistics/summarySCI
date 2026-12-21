@@ -3,14 +3,15 @@ testthat::test_that("Error when no data given", {
   testthat::expect_error(summaryTable(data = NULL))
 })
 
-testthat::test_that("No CI error on groups with no non-NA data, when ci=F",{
- testthat::expect_no_error(
-   summaryTable(
-     data.frame(x=rep(c(1,NA),5),g=rep(1:2,5)),
-     group="g"
-   )
- )
+testthat::test_that("No CI error on empty groups",{
+ df <- data.frame(x=rep(c(1,NA),5), y=1:10, z=NA, g=rep(1:2,5))
+ testthat::expect_no_warning(summaryTable(df,"x",group="g"))
+ testthat::expect_warning(summaryTable(df,"x",group="g", ci=T), ": x.")
+ testthat::expect_no_warning(summaryTable(df,"x", ci=T))
+ testthat::expect_error(summaryTable(df,"z", ci=T), "only contain NA")
+ # TODO (RBO): Test that the conf.ints really are displayed where they need to be.
 })
+
 
 testthat::test_that("median and range are correct", {
   trial <- gtsummary::trial

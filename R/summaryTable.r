@@ -287,6 +287,10 @@ summaryTable <- function(data,
     vars <- vars[!all_na]
   }
 
+  if (length(vars) == 0) {
+    stop("All columns selected only contain NA.")
+  }
+
   ## Dichotomous variables to be shown as categorical -----
   dich_as_cat <- intersect(dichotomous_as_categorical, vars)
 
@@ -410,7 +414,8 @@ if (length(numeric_vars_2) == 0) {
   continuous_vars_2 <- character(0)
 }
 
-
+# Note (RBO): this fails if `vars` is empty
+# So we need to ensure it isn’t, higher up.
 dichotomous_vars_2 <- vars[
   sapply(data_missing_as_level[vars], function(x) {
     values <- unique(as.character(na.omit(x)))
@@ -497,10 +502,34 @@ maybe_overall <- function(tbl, use = TRUE) {
   }
 }
 
+# variables that have at least one empty group
+vars_empty_groups <- data |>
+  select(all_of(vars), all_of(group)) |>
+  summarize(.by=all_of(group),
+    across(all_of(vars), ~ all(is.na(.x)))
+  ) |>
+  summarize(
+    across(all_of(vars), ~ any(.x))
+  )
+vars_empty_groups <- names(vars_empty_groups)[vars_empty_groups[1,] |> unlist()]
+
+if(ci && length(vars_empty_groups)!=0) {
+  warning("The following columns have at least one group with only missing ",
+          "values: ",
+          paste0(vars_empty_groups, collapse=", "),
+          ". No confidence interval computed for them.")
+}
+
+# Note (RBO): I would have wanted to just put `setdiff(...)` as `include`
+# parameter in `add_ci`, but in case it is empty, `add_ci` gets confused, hence
+# having to add this condition `any_ci`.
+any_ci <- ci && length(setdiff(vars, vars_empty_groups))
+
 maybe_add_ci <- function(tbl) {
-  if (ci) {
+  if (any_ci) {
     tbl |>
       add_ci(
+        include = all_of(setdiff(vars, vars_empty_groups)),
         method = list(
           all_continuous() ~ ci_cont,
           all_categorical() ~ ci_cat_gt
