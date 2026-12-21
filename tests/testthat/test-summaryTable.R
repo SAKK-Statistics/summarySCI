@@ -12,7 +12,6 @@ testthat::test_that("No error on groups with no non-NA data",{
  )
 })
 
-
 testthat::test_that("median and range are correct", {
   trial <- gtsummary::trial
   tbl <- summaryTable(data = trial,
@@ -576,7 +575,11 @@ test_that("CI for continuous variables is correct (t.test and wilcox.test)", {
   skip_on_cran()
   trial <- gtsummary::trial
   x <- trial$age[!is.na(trial$age)]
-  tbl_t <- summaryTable(trial, vars = "age", ci = TRUE, ci_cont = "t.test",
+  # Note (RBO): added the stat_cont argument in order to not get gtsummary
+  # complaining about mean not being in the primary table:
+  # https://github.com/ddsjoberg/gtsummary/blob/c090c6b92db/R/add_ci.R#L168
+  tbl_t <- summaryTable(trial, vars = "age", stat_cont = "mean_sd",
+                        ci = TRUE, ci_cont = "t.test",
                         digits_cont = 2, as_flex_table = FALSE)
   tbl_w <- summaryTable(trial, vars = "age", ci = TRUE, ci_cont = "wilcox.test",
                         digits_cont = 2, as_flex_table = FALSE)
@@ -589,7 +592,10 @@ test_that("conf_level is used", {
   skip_on_cran()
   trial <- gtsummary::trial
   x <- trial$age[!is.na(trial$age)]
-  tbl <- summaryTable(trial, vars = "age", ci = TRUE, ci_cont = "t.test", conf_level = 0.9,
+
+  # Note (RBO): added the stat_cont argument here too (see comment above).
+  tbl <- summaryTable(trial, vars = "age", stat_cont = "mean_sd",
+                      ci = TRUE, ci_cont = "t.test", conf_level = 0.9,
                       digits_cont = 2, as_flex_table = FALSE)
   expect_rounded(get_ci(tbl, "age"), stats::t.test(x, conf.level = 0.9)$conf.int, 2)
 })

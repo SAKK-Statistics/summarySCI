@@ -497,6 +497,27 @@ maybe_overall <- function(tbl, use = TRUE) {
   }
 }
 
+maybe_add_ci <- function(tbl) {
+  if (ci) {
+    tbl |>
+      add_ci(
+        method = list(
+          all_continuous() ~ ci_cont,
+          all_categorical() ~ ci_cat_gt
+        ),
+        style_fun = list(
+          all_continuous() ~ purrr::partial(style_number, digits = digits_cont),
+          all_categorical() ~ purrr::partial(style_number, digits = digits_cat, scale = 100)
+        ),
+        conf.level = conf_level,
+        statistic = list(
+          all_continuous() ~ "[{conf.low}, {conf.high}]",
+          all_categorical() ~ "[{conf.low}%, {conf.high}%]"))
+  } else {
+    tbl
+  }
+}
+
 ## Put the N column (from add_n) before the Overall column
 n_before_overall <- function(tbl) {
   cols <- names(tbl$table_body)
@@ -519,20 +540,7 @@ n_before_overall <- function(tbl) {
                                            missing_text = missing_text,
                                            digits = list(all_categorical() ~ digits_cat_vec,
                                                          all_continuous() ~ digits_cont_vec)) |>
-  maybe_overall() |>
-        add_ci(method = list(all_continuous() ~ ci_cont,
-                             all_categorical() ~ ci_cat_gt),
-
-
-               style_fun = list(
-                 all_continuous() ~ purrr::partial(style_number, digits = digits_cont),
-                 all_categorical() ~ purrr::partial(style_number, digits = digits_cat, scale = 100)
-               ),
-
-
-               conf.level = conf_level,
-               statistic = list(all_continuous() ~ "[{conf.low}, {conf.high}]",
-                                (all_categorical() ~ "[{conf.low}%, {conf.high}%]")))|>
+  maybe_overall() |> maybe_add_ci()|>
     add_stat(
       fns = everything() ~ add_by_n
     ) %>%
@@ -571,15 +579,7 @@ tbl_missing_percent <- data_missing_as_level|>
                          missing_text = missing_text,
                          digits = list(all_categorical() ~ digits_cat_vec,
                                        all_continuous() ~ digits_cont_vec)) |>
-  maybe_overall(use = missing_percent != "both") |>
-  add_ci(method = list(all_continuous() ~ ci_cont,
-                       all_categorical() ~ ci_cat_gt),
-         style_fun = list(
-           all_continuous() ~ purrr::partial(style_number, digits = digits_cont),
-           all_categorical() ~ purrr::partial(style_number, digits = digits_cat, scale = 100)),
-         conf.level = conf_level,
-         statistic = list(all_continuous() ~ "[{conf.low}, {conf.high}]",
-                                (all_categorical() ~ "[{conf.low}%, {conf.high}%]")))  %>%
+  maybe_overall(use = missing_percent != "both") |> maybe_add_ci()  %>%
         modify_table_body(
           ~ .x %>%
             left_join(n_values, by = "variable") %>%
@@ -697,13 +697,6 @@ if(test == TRUE){
       }
     })
 }
-
-## 5. CI  FALSE -----
-        if(ci == FALSE){
-           tbl_return <- tbl_return%>%
-             modify_column_hide(starts_with("ci_")) %>%
-             remove_abbreviation("CI = Confidence Interval")
-        }
 
 ## 6. add_n FALSE -----
         if(add_n == FALSE){
