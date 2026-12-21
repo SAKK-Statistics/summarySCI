@@ -21,21 +21,15 @@ check_summaryByVisit_args <- function(data, vars, group, labels,
                                       as_flex_table, border,
                                       word_output, file_path) {
 
-  # ---- small helpers -------------------------------------------------------- #
+  # TODO (RBO): Adapt this function knowing that tidy selection
+  # already "takes care" of some checks.
+
   abort     <- function(...) stop(paste0(...), call. = FALSE)
   is_string <- function(x) is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
   is_flag   <- function(x) is.logical(x) && length(x) == 1L && !is.na(x)
   is_digits <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x) &&
     x >= 0 && x == round(x)
   q         <- function(x) paste0('"', x, '"', collapse = ", ")
-  check_col <- function(x, arg) {
-    if (!is_string(x))
-      abort("`", arg, "` must be a single column name in quotes, e.g. `",
-            arg, ' = "name"`.')
-    if (!x %in% names(data))
-      abort("`", arg, "` = ", q(x), " is not a column of `data`.")
-    invisible(TRUE)
-  }
 
   # ---- data ------------------------------------------------------------------ #
   # L01, L05
@@ -44,16 +38,12 @@ check_summaryByVisit_args <- function(data, vars, group, labels,
   if (nrow(data) == 0L)
     abort("`data` has 0 rows.")
 
-  # ---- visit ----------------------------------------------------------------- #
-  # F12-F15
-  check_col(visit, "visit")
-
   # ---- group ----------------------------------------------------------------- #
   if (!is.null(group)) {
-    check_col(group, "group")                                        # H10, H11
-    # F16
+
     if (identical(group, visit))
       abort("`group` and `visit` must be different columns.")
+
     g <- data[[group]]
     # H03, H07, H08, H14, R-cases with arm_na:
     # NA in group was counted as an extra group ("add_n_stat_3 not found",
@@ -76,7 +66,6 @@ check_summaryByVisit_args <- function(data, vars, group, labels,
 
   # ---- order ----------------------------------------------------------------- #
   if (!is.null(order)) {
-    check_col(order, "order")                                        # F24
     o <- data[[order]]
     # F22
     if (!is.numeric(o))
@@ -90,7 +79,6 @@ check_summaryByVisit_args <- function(data, vars, group, labels,
 
   # ---- visitgroup ------------------------------------------------------------ #
   if (!is.null(visitgroup)) {
-    check_col(visitgroup, "visitgroup")                              # F40
     vg <- data[[visitgroup]]
     # F34, F35
     if (!is.ordered(vg))
@@ -111,18 +99,7 @@ check_summaryByVisit_args <- function(data, vars, group, labels,
   # NOTE: keep this default identical to the one used in summaryByVisit()
   if (is.null(vars))
     vars <- setdiff(names(data), c(group, visit, order, visitgroup))
-  # L04, L09
-  if (!is.character(vars) || length(vars) == 0L || anyNA(vars))
-    abort("`vars` must be a character vector of column names, e.g. ",
-          '`vars = c("age", "sex")`.')
-  # L02, L03
-  not_in <- setdiff(vars, names(data))
-  if (length(not_in))
-    abort("`vars` contains column(s) not in `data`: ", q(not_in), ".")
-  # L10
-  if (anyDuplicated(vars))
-    abort("`vars` contains duplicates: ", q(unique(vars[duplicated(vars)])), ".")
-  # A11
+
   if (!is.null(group) && group %in% vars)
     abort("`group` = ", q(group), " cannot also be in `vars`.")
   # A12 (previously the misleading message "All vars must be numeric")

@@ -144,7 +144,7 @@ test_that("Fisher p-values are correct (2 groups)", {
   trial <- gtsummary::trial
   vars  <- c("grade", "stage", "response", "death")
 
-  tbl <- summaryTable(trial, vars = vars, group = "trt", test = TRUE,
+  tbl <- summaryTable(trial, vars = all_of(vars), group = "trt", test = TRUE,
                       test_cat = "fisher.test", as_flex_table = FALSE)
 
   for (v in vars) {
@@ -159,7 +159,7 @@ test_that("Fisher p-values are correct (3 groups)", {
   trial <- gtsummary::trial
   vars  <- c("stage", "response", "trt")
 
-  tbl <- summaryTable(trial, vars = vars, group = "grade", test = TRUE,
+  tbl <- summaryTable(trial, vars = all_of(vars), group = "grade", test = TRUE,
                       test_cat = "fisher.test", as_flex_table = FALSE)
 
   for (v in vars) {
@@ -174,9 +174,9 @@ test_that("Chi-squared p-values are correct (with and without correction)", {
   trial <- gtsummary::trial
   vars  <- c("grade", "stage", "response", "death")
 
-  tbl_c  <- summaryTable(trial, vars = vars, group = "trt", test = TRUE,
+  tbl_c  <- summaryTable(trial, vars = all_of(vars), group = "trt", test = TRUE,
                          test_cat = "chisq.test", as_flex_table = FALSE)
-  tbl_nc <- summaryTable(trial, vars = vars, group = "trt", test = TRUE,
+  tbl_nc <- summaryTable(trial, vars = all_of(vars), group = "trt", test = TRUE,
                          test_cat = "chisq.test.no.correct", as_flex_table = FALSE)
 
   for (v in vars) {
@@ -196,7 +196,7 @@ test_that("test_cat = NULL chooses chisq (no correction) or Fisher by expected c
   trial$rare <- factor(sample(c(rep("a", 6), rep("b", nrow(trial) - 6))))  # expected < 5 -> Fisher
 
   vars <- c("grade", "stage", "rare")
-  tbl  <- summaryTable(trial, vars = vars, group = "trt", test = TRUE,
+  tbl  <- summaryTable(trial, vars = all_of(vars), group = "trt", test = TRUE,
                        test_cat = NULL, as_flex_table = FALSE)
 
   for (v in vars) {
@@ -274,7 +274,7 @@ test_that("Continuous p-values are correct (2 groups)", {
   )
 
   for (tc in names(ref_fun)) {
-    tbl <- summaryTable(trial, vars = vars, group = "trt", test = TRUE,
+    tbl <- summaryTable(trial, vars = all_of(vars), group = "trt", test = TRUE,
                         test_cont = tc, as_flex_table = FALSE)
     for (v in vars) {
       d <- cc(trial, v, "trt")
@@ -289,7 +289,7 @@ test_that("Continuous p-values are correct (3 groups)", {
   vars  <- c("age", "marker")
 
   for (tc in c("kruskal.test", "oneway.test")) {
-    tbl <- summaryTable(trial, vars = vars, group = "grade", test = TRUE,
+    tbl <- summaryTable(trial, vars = all_of(vars), group = "grade", test = TRUE,
                         test_cont = tc, as_flex_table = FALSE)
     for (v in vars) {
       d   <- cc(trial, v, "grade")

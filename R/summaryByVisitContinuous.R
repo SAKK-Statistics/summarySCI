@@ -79,6 +79,10 @@ summaryByVisitContinuous<- function(data,
                           file_path = paste0("SummaryByVisit_", format(Sys.Date(), "%Y%m%d"), ".docx")){
 
 
+  vars <- col_names_tidyselect(data, {{ vars }})
+  group <- col_names_tidyselect(data, {{ group }})
+  visit <- col_names_tidyselect(data, {{ visit }})
+
   # --------- Some checks --------------------------------------------------- #
 
   # group must be a factor

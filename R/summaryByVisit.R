@@ -118,6 +118,13 @@ summaryByVisit<- function(data,
                           word_output = FALSE,
                           file_path = paste0("SummaryByVisit_", format(Sys.Date(), "%Y%m%d"), ".docx")){
 
+
+  vars <- col_names_tidyselect(data, {{ vars }})
+  group <- col_names_tidyselect(data, {{ group }})
+  visit <- col_names_tidyselect(data, {{ visit }})
+
+  # TODO (RBO): ensure my tidyselect addition above
+  # play nicely with this function.
   #initial checks (returns the labels named by vars, also for unnamed labels)
   chk <- check_summaryByVisit_args(
     data = data, vars = vars, group = group, labels = labels,
@@ -176,11 +183,11 @@ summaryByVisit<- function(data,
   for (v in 1:length(vars)){
   if (is.numeric(data[[vars[[v]]]])==TRUE){
     tbl0 <- summaryByVisitContinuous(data,
-                   vars = vars[[v]],
-                   group = group,
+                   vars = !!vars[[v]],
+                   group = !!group,
                    labels = labels[[v]],
                    stat_cont = stat_cont,
-                   visit = visit,
+                   visit = !!visit,
                    order = order,
                    visitgroup = visitgroup,
                    digits_cont = digits_cont,
@@ -193,11 +200,11 @@ summaryByVisit<- function(data,
   }
   else{
     tbl0 <- summaryByVisitCategorical(data,
-                                         vars = vars[[v]],
-                                         group = group,
+                                         vars = !!vars[[v]],
+                                         group = !!group,
                                          labels = labels[[v]],
                                          stat_cat = stat_cat,
-                                         visit = visit,
+                                         visit = !!visit,
                                          order = order,
                                          visitgroup = visitgroup,
                                          digits_cat = digits_cat,
