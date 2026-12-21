@@ -374,14 +374,14 @@ col_names <- function(sub, val_fun) {
   if (is.character(val)) val else deparse(sub)
 }
 
-col_names_tidyselect <- function(data, vars) {
+col_names_tidyselect <- function(data, vars, error_call=rlang::caller_env()) {
   quo_vars <- rlang::enquo(vars)
   if(rlang::quo_is_null(quo_vars)) {
     return(NULL)
   }
 
   # TODO: maybe use the `error_call` argument for better error messages?
-  pos <- tidyselect::eval_select(quo_vars, data = data)
+  pos <- tidyselect::eval_select(quo_vars, data = data, error_call=error_call)
   pos |> names() |> unique()
 }
 
