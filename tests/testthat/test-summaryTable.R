@@ -12,6 +12,28 @@ testthat::test_that("No CI error on empty groups",{
  # TODO (RBO): Test that the conf.ints really are displayed where they need to be.
 })
 
+testthat::test_that("No CI error on empty groups, ’real-life’ example",{
+  df <- data.frame(
+    lot = c(2, 2, 7, 5, 3, 9, 3, 3, 9, 2, 5, 2, 3, 7, 5, 2, 5, 5, 1, 7, 5, 2, 9,
+            3, 6, 9, 3, 5, 2, 3, 5, 2, 2, 9, 3, 3, 2, 3, 3, 3),
+    a = c(-1.163, NA, -0.002, NA, NA, NA, NA, NA, NA, NA, -1., NA, NA, NA, NA,
+          NA, 0, NA, NA, NA, NA, NA, NA, NA, -0.9, -1., NA, NA, 1., NA, NA, NA,
+          NA, -0.3, 0.2, NA, NA, NA, NA, NA),
+    b = c(NA, -0.07, NA, NA, NA, -1., NA, -0.7, NA, NA, NA, NA, NA, NA, NA, NA,
+          NA, NA, NA, NA, NA, NA, 0.09, NA, NA, NA, NA, NA, NA, -0.9, NA, NA,
+          NA, NA, NA, NA, NA, 0.6, NA, NA),
+    c = c(NA, NA, 1., 1., NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+          NA, NA, NA, NA, NA, NA, 1., NA, NA, NA, NA, NA, NA, 0.9, NA, 0.2, NA,
+          NA, NA, NA, NA, NA, NA),
+    d = c(NA, NA, NA, NA, 0, NA, 0, NA, 0, 0, NA, 0, 0, -1.099, -1., 0, NA,
+          -0.8, 0.9, -0.5, 1., -0.1, NA, NA, NA, NA, 0, 0, NA, NA, NA, 0, NA,
+          NA, NA, 0, 0, NA, 0, 0)
+  )
+  testthat::expect_warning(
+    summarizeSCI(data = df, type = "table", vars = c("a", "b", "c", "d"),
+                 group = "lot", missing=F, ci=T)
+  )
+})
 
 testthat::test_that("median and range are correct", {
   trial <- gtsummary::trial

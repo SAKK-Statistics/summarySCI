@@ -459,8 +459,6 @@ if (length(numeric_vars) == 0) {
   continuous_vars <- character(0)
 }
 
-
-
 dichotomous_vars <- vars[
   sapply(data[vars], function(x) {
     values <- unique(as.character(na.omit(x)))
