@@ -521,7 +521,8 @@ if(ci && length(vars_empty_groups)!=0) {
 # Note (RBO): I would have wanted to just put `setdiff(...)` as `include`
 # parameter in `add_ci`, but in case it is empty, `add_ci` gets confused, hence
 # having to add this condition `any_ci`.
-any_ci <- ci && length(setdiff(vars, vars_empty_groups))
+# TODO (RBO): length() == 0 can be tested with rlang::is_empty
+any_ci <- ci && (length(setdiff(vars, vars_empty_groups)) > 0)
 
 maybe_add_ci <- function(tbl) {
   if (any_ci) {
