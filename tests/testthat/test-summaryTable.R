@@ -3,7 +3,7 @@ testthat::test_that("Error when no data given", {
   testthat::expect_error(summaryTable(data = NULL))
 })
 
-testthat::test_that("No error on groups with no non-NA data",{
+testthat::test_that("No CI error on groups with no non-NA data, when ci=F",{
  testthat::expect_no_error(
    summaryTable(
      data.frame(x=rep(c(1,NA),5),g=rep(1:2,5)),
