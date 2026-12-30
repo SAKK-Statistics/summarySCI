@@ -382,6 +382,19 @@ summaryTable <- function(data,
 
 data_missing_as_level <- data
 
+data_missing_as_level2 <-
+  data |>
+  mutate(across(all_of(vars), \(x)
+    if(is.factor(x) || is.character(x) || ( anyNA(x) && all(x %in% c(0, 1, NA)))){
+      l <- attr(x, "label")
+      x <- forcats::fct_na_value_to_level(as.factor(x), level = missing_text)
+      attr(x, "label") <- l
+      x
+    } else {
+      x
+    }
+  ))
+
 ## make missing a level -----
 for (i in vars) {
 
@@ -401,11 +414,25 @@ for (i in vars) {
     # TODO (RBO): test that it is indeed necessary.
     #data_missing_as_level[[i]] <- forcats::fct_na_value_to_level(factor(data_missing_as_level[[i]]), level = missing_text)
 
+    # TODO (RBO): the following reassignment of label can be done automatically
+    # I think by using haven::as_factor() ---> ERRRRR actually maybe not
+    # I’m not sure what that haven function does...
     if (!is.null(attr(data[[i]], "label"))) {
       Hmisc::label(data_missing_as_level[[i]]) <- attr(data[[i]], "label")
     }
   }
 }
+
+# TODO (RBO) why are they sometimes different?
+if(!identical(data_missing_as_level, data_missing_as_level2)){
+  print("--------------------------")
+  str(data_missing_as_level)
+  print("==============================")
+  str(data_missing_as_level2)
+  print("##############################")
+}
+
+data_missing_as_level <- data_missing_as_level2
 
 data_missing_as_level <- droplevels(data_missing_as_level)
 
@@ -751,30 +778,30 @@ if(missing_percent == "both")
   modify_table_styling(columns = c(starts_with("n_")), footnote = "N without missing values")
 
 
-# readable names of the statistics in the footnotes
-tbl_return <- tidy_stat_footnotes(tbl_return)
+  # readable names of the statistics in the footnotes
+  tbl_return <- tidy_stat_footnotes(tbl_return)
 
-# flex_table and word output ----
+  # flex_table and word output ----
 
-if(as_flex_table == TRUE | word_output == TRUE){
-  if (border == TRUE){
-    tbl_print <- FitFlextableToPage(gtsummary::as_flex_table(tbl_return)|>
-                                      flextable::border_outer(part = "header")|>
-                                      flextable::border_outer(part = "body") )
+  if(as_flex_table == TRUE | word_output == TRUE){
+    if (border == TRUE){
+      tbl_print <- FitFlextableToPage(gtsummary::as_flex_table(tbl_return)|>
+                                        flextable::border_outer(part = "header")|>
+                                        flextable::border_outer(part = "body") )
+    } else {
+      tbl_print <- FitFlextableToPage(gtsummary::as_flex_table(tbl_return))
+    }
   } else {
-    tbl_print <- FitFlextableToPage(gtsummary::as_flex_table(tbl_return))
+    tbl_print <- tbl_return
   }
-} else {
-  tbl_print <- tbl_return
-}
 
-# Word output -----
-if (word_output == TRUE) {
-  save_word(tbl_print, file_path)
-}
+  # Word output -----
+  if (word_output == TRUE) {
+    save_word(tbl_print, file_path)
+  }
 
-# return table
-      return(tbl_print)
+  # return table
+  return(tbl_print)
 
 }
 
