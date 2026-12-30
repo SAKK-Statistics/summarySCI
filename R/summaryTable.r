@@ -349,11 +349,11 @@ summaryTable <- function(data,
 
   ## Test for continuous variables ----
 
-    if(length(unique(data[, group])) == 2 & is.null(test_cont)){
+    if(length(unique(data[, group])) == 2 && is.null(test_cont)){
       test_cont = "wilcox.test"
     }
 
-    if(length(unique(data[, group])) > 2 & is.null(test_cont)){
+    if(length(unique(data[, group])) > 2 && is.null(test_cont)){
       test_cont = "kruskal.test"
     }
 
@@ -369,7 +369,7 @@ summaryTable <- function(data,
 
 
   ## If no group, add a dummy group
-  if(is.null(group) == TRUE){
+  if(is.null(group)){
     data$dummygroup = "Overall"
     group <- "dummygroup"
   }
@@ -382,21 +382,25 @@ summaryTable <- function(data,
 
 data_missing_as_level <- data
 
-colnames(data_missing_as_level) <-  colnames(data)
-
 ## make missing a level -----
+for (i in vars) {
 
+  if (is.factor(data_missing_as_level[[i]]) ||
+      is.character(data_missing_as_level[[i]]) ||
+      (anyNA(data_missing_as_level[[i]]) &&
+       all(data_missing_as_level[[i]] %in% c(0, 1, NA))))
+  {
+    data_missing_as_level[[i]] <-
+      forcats::fct_na_value_to_level(
+        as.factor(data_missing_as_level[[i]]), level = missing_text
+      )
 
-for (i in colnames(data_missing_as_level |> dplyr::select(all_of(c(vars))))) {
+    # The commented line below was used instead of the one above for the last (third)
+    # condition of the if (so there was two branches).
+    # I think in practice it is unnecessary, but
+    # TODO (RBO): test that it is indeed necessary.
+    #data_missing_as_level[[i]] <- forcats::fct_na_value_to_level(factor(data_missing_as_level[[i]]), level = missing_text)
 
-  if (is.factor(data_missing_as_level[[i]]) == TRUE | is.character(data_missing_as_level[[i]])) {
-    data_missing_as_level[[i]] <- forcats::fct_na_value_to_level(as.factor(data_missing_as_level[[i]]), level = missing_text)
-    if (!is.null(attr(data[[i]], "label"))) {
-      Hmisc::label(data_missing_as_level[[i]]) <- attr(data[[i]], "label")
-    }
-  } else if (anyNA(data_missing_as_level[[i]]) &&
-             all(data_missing_as_level[[i]] %in% c(0, 1, NA))) {
-    data_missing_as_level[[i]] <- forcats::fct_na_value_to_level(factor(data_missing_as_level[[i]]), level = missing_text)
     if (!is.null(attr(data[[i]], "label"))) {
       Hmisc::label(data_missing_as_level[[i]]) <- attr(data[[i]], "label")
     }
@@ -493,7 +497,7 @@ if (length(dich_as_cat) > 0) {
 
 ## Overall column: must be added BEFORE add_ci(), otherwise Overall gets no CI
 maybe_overall <- function(tbl, use = TRUE) {
-  if (isTRUE(overall) && isTRUE(use) && group != "dummygroup") {
+  if (overall && use && group != "dummygroup") {
     gtsummary::add_overall(tbl, last = TRUE)
   } else {
     tbl
