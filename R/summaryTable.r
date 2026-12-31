@@ -384,10 +384,7 @@ data_missing_as_level <-
   data |>
   mutate(across(all_of(vars), \(x)
     if(is.factor(x) || is.character(x) || ( anyNA(x) && all(x %in% c(0, 1, NA)))){
-      l <- attr(x, "label")
-      x <- forcats::fct_na_value_to_level(as.factor(x), level = missing_text)
-      if(!is.null(l)) Hmisc::label(x) <- l
-      x
+      forcats::fct_na_value_to_level(as_factor(x), level = missing_text)
     } else {
       x
     }

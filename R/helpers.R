@@ -278,6 +278,14 @@ natural_levels <- function(x) {
   u[order(!has_num, num, rank, key, u)]
 }
 
+
+as_factor <- function(x) {
+  lab <- attr(x, "label")
+  x <- as.factor(x)
+  attr(x, "label") <- lab
+  x
+}
+
 #' Convert a character vector to a factor with natural level order
 #'
 #' @param x A character vector.
