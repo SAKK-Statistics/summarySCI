@@ -380,59 +380,18 @@ summaryTable <- function(data,
 
 ## dataset where missing values are considered a level
 
-data_missing_as_level <- data
-
-data_missing_as_level2 <-
+data_missing_as_level <-
   data |>
   mutate(across(all_of(vars), \(x)
     if(is.factor(x) || is.character(x) || ( anyNA(x) && all(x %in% c(0, 1, NA)))){
       l <- attr(x, "label")
       x <- forcats::fct_na_value_to_level(as.factor(x), level = missing_text)
-      attr(x, "label") <- l
+      if(!is.null(l)) Hmisc::label(x) <- l
       x
     } else {
       x
     }
   ))
-
-## make missing a level -----
-for (i in vars) {
-
-  if (is.factor(data_missing_as_level[[i]]) ||
-      is.character(data_missing_as_level[[i]]) ||
-      (anyNA(data_missing_as_level[[i]]) &&
-       all(data_missing_as_level[[i]] %in% c(0, 1, NA))))
-  {
-    data_missing_as_level[[i]] <-
-      forcats::fct_na_value_to_level(
-        as.factor(data_missing_as_level[[i]]), level = missing_text
-      )
-
-    # The commented line below was used instead of the one above for the last (third)
-    # condition of the if (so there was two branches).
-    # I think in practice it is unnecessary, but
-    # TODO (RBO): test that it is indeed necessary.
-    #data_missing_as_level[[i]] <- forcats::fct_na_value_to_level(factor(data_missing_as_level[[i]]), level = missing_text)
-
-    # TODO (RBO): the following reassignment of label can be done automatically
-    # I think by using haven::as_factor() ---> ERRRRR actually maybe not
-    # I’m not sure what that haven function does...
-    if (!is.null(attr(data[[i]], "label"))) {
-      Hmisc::label(data_missing_as_level[[i]]) <- attr(data[[i]], "label")
-    }
-  }
-}
-
-# TODO (RBO) why are they sometimes different?
-if(!identical(data_missing_as_level, data_missing_as_level2)){
-  print("--------------------------")
-  str(data_missing_as_level)
-  print("==============================")
-  str(data_missing_as_level2)
-  print("##############################")
-}
-
-data_missing_as_level <- data_missing_as_level2
 
 data_missing_as_level <- droplevels(data_missing_as_level)
 
