@@ -278,10 +278,10 @@ natural_levels <- function(x) {
   u[order(!has_num, num, rank, key, u)]
 }
 
-
-as_factor <- function(x) {
+# TODO (RBO): Do we need to do the null test for lab as the fn below _had_?
+as_factor <- function(x, ...) {
   lab <- attr(x, "label")
-  x <- as.factor(x)
+  x <- factor(x, ...)
   attr(x, "label") <- lab
   x
 }
@@ -292,10 +292,7 @@ as_factor <- function(x) {
 #' @return A factor; the "label" attribute is kept.
 #' @keywords internal
 as_natural_factor <- function(x) {
-  lab <- attr(x, "label")
-  x <- factor(x, levels = natural_levels(x))
-  if (!is.null(lab)) attr(x, "label") <- lab
-  x
+  as_factor(x, levels = natural_levels(x))
 }
 
 

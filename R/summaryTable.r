@@ -388,9 +388,8 @@ data_missing_as_level <-
     } else {
       x
     }
-  ))
-
-data_missing_as_level <- droplevels(data_missing_as_level)
+  )) |>
+  droplevels()
 
 ## Identify numeric variables -----
 numeric_vars_2 <- intersect(vars, names(data_missing_as_level)[sapply(data_missing_as_level, is.numeric)])
